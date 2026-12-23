@@ -46,7 +46,7 @@ Recommended: <your answer and the reason>
 ## Facts and decisions
 
 Facts are your job.
-When a question needs a fact from the code, the files, or a tool, find it yourself or through a helper your role allows under [dispatch](../tstack/references/dispatch.md).
+When a question needs a fact from the code, the files, or a tool, find it yourself or through a helper your role allows under [dispatch](../sstack/references/dispatch.md).
 Ask the human only for what you cannot look up.
 A lookup still running blocks only the questions downstream of it, so ask the rest of the frontier now.
 
@@ -58,7 +58,7 @@ Put each one to them and wait for the answer.
 The grill is done when the frontier is empty: every branch visited and nothing silently assumed.
 Act on the result only after the human confirms you share one understanding.
 
-## In a tstack task
+## In an sstack task
 
-The lead runs a grill with the human in its own thread, and records each answer that settles a gate or a scope question as a decision, as [decisions](../tstack/references/decisions.md) says.
+The lead runs a grill with the human in its own thread, and records each answer that settles a gate or a scope question as a decision, as [decisions](../sstack/references/decisions.md) says.
 A lead that a coordinator launched opens a `question` decision instead, and a worker puts its open questions in its result.

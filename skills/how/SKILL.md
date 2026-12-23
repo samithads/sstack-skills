@@ -16,8 +16,8 @@ Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true
 
 > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 
-In tstack, delegate it as one read-only worker on the `judgment and prose` seat, as the tstack skill's [dispatch reference](../tstack/references/dispatch.md) says.
-In a tstack task, its result path is `<task>/results/how.md`.
+In sstack, delegate it as one read-only worker on the `judgment and prose` seat, as the sstack skill's [dispatch reference](../sstack/references/dispatch.md) says.
+In an sstack task, its result path is `<task>/results/how.md`.
 A worker that runs `how` uses its own harness's subagent instead.
 
 ## 2. Present

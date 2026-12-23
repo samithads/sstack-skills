@@ -24,7 +24,7 @@ Two tasks on one machine can need the same simulator, port or local database.
 A lead takes a lock on it first, and when another task holds it, the two leads settle it between them without asking you to relay, except on the standalone runtime, where you pass on the note the waiting lead writes.
 
 To stop a run on purpose, tell the lead to pause.
-The [Pause safely playbook](../../skills/tstack/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note.
+The [Pause safely playbook](../../skills/sstack/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note.
 A fresh lead picks the work up from that note through the Session pickup playbook.
 Saying "keep going", or that you are away, never triggers a pause.
 
@@ -38,8 +38,8 @@ On T3 the lead also arms a heartbeat, a scheduled wake that keeps it checking on
 
 When you write again, the lead's reply opens with every decision it took while you were away, and the grant ends.
 Overrule any of them in your reply.
-`tstack.mjs check` refuses a gate the lead answered under the grant, and, once the grant has ended, a taken question that the grant file does not list.
-[decisions.md](../../skills/tstack/references/decisions.md#while-the-human-is-away) owns the exact rules.
+`sstack.mjs check` refuses a gate the lead answered under the grant, and, once the grant has ended, a taken question that the grant file does not list.
+[decisions.md](../../skills/sstack/references/decisions.md#while-the-human-is-away) owns the exact rules.
 
 ## A loop toward a checkable target
 
@@ -47,7 +47,7 @@ Autonomous run iterates until a predicate holds.
 Give it the predicate and how to check it:
 
 ```text
-$tstack get the flaky import test green on ten runs in a row. Run it autonomously and keep a decision log.
+$sstack get the flaky import test green on ten runs in a row. Run it autonomously and keep a decision log.
 ```
 
 The lead writes the predicate to `evidence/predicate.md` before the first iteration, and logs one row per iteration to `evidence/decisions.tsv`.
@@ -60,7 +60,7 @@ It builds a measurement harness first and proves the harness can see the change,
 ## A PR that waits on CI and review
 
 With PR delivery, the lead opens the PR ready and babysits it to merge-ready before it reports done.
-It reads the PR's state with `tstack.mjs pr-state`, which waits for running checks and gives review bots ten minutes to post after the last push, comment or review.
+It reads the PR's state with `sstack.mjs pr-state`, which waits for running checks and gives review bots ten minutes to post after the last push, comment or review.
 A bot that has reviewed two earlier heads gets up to twenty minutes to review the new one, and its findings outside review threads block until the lead answers them.
 When the base branch moves in files the PR changes, the lead merges it in and proves the change again, even with no conflict.
 On T3, the lead arms T3's PR watch while the PR waits on checks or a review, and ends its turn until a check result or a review wakes it.
@@ -80,7 +80,7 @@ Autopilots need T3 Code or Herdr, because only they can start and hold leads for
 Pick the one that matches who lands the work.
 
 ```text
-$tstack autopilot these three fixes. Merge each one when its verification is clean.
+$sstack autopilot these three fixes. Merge each one when its verification is clean.
 ```
 
 Autopilot-full asks you once which items, if any, stay for you to merge, and records your answer as its grant.
@@ -88,7 +88,7 @@ Each item gets its own lead and PR, and those leads report to the coordinator in
 The coordinator asks you their decisions, audits each lead's evidence, and merges the PRs the grant covers one at a time.
 
 ```text
-$tstack autopilot these four changes, but don't merge. I will land them.
+$sstack autopilot these four changes, but don't merge. I will land them.
 ```
 
 Autopilot-stack is Autopilot-full without the merge.
@@ -100,7 +100,7 @@ It holds every lead: no more commits, pushes or workers until you release it.
 
 ## Read what happened
 
-Each task's folder, `<project>/.tstack/tasks/<id>/`, holds the whole story:
+Each task's folder, `<project>/.sstack/tasks/<id>/`, holds the whole story:
 
 | Path | What it tells you |
 | --- | --- |
@@ -110,7 +110,7 @@ Each task's folder, `<project>/.tstack/tasks/<id>/`, holds the whole story:
 | `decisions/` | Each question the lead asked, and your recorded answer or the one it took under an away grant |
 
 Ask the lead or the coordinator "where are we?" for the short version.
-It answers from `tstack.mjs status`, which lists each task's step, the decisions waiting on you, and finished worker results nobody has read yet.
+It answers from `sstack.mjs status`, which lists each task's step, the decisions waiting on you, and finished worker results nobody has read yet.
 
 Start with `report.md`, then open the evidence it cites.
 `evidence/decisions.tsv` shows every attempt in order, including the ones that were reverted.

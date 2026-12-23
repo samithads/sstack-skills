@@ -22,7 +22,7 @@ Show a page when it answers faster than text:
 | A system, a data flow, a request path or a data model | A chart from the [chart skill](../chart/SKILL.md) |
 | A change to a UI or a layout | Before and after screenshots side by side, or a mockup |
 | Options to compare on several points | A table, with the deciding cells marked |
-| Verification results with screenshots | An evidence page, as [proof.md](../tstack/references/proof.md) asks |
+| Verification results with screenshots | An evidence page, as [proof.md](../sstack/references/proof.md) asks |
 
 A single number, a short list, or a fact needs no page.
 Show one idea per page, and show the pages in the order the reader needs them.
@@ -30,7 +30,7 @@ Show one idea per page, and show the pages in the order the reader needs them.
 ## 2. Build the page
 
 Write the page to a file first.
-In a tstack task, put it in the task's `evidence/` folder.
+In an sstack task, put it in the task's `evidence/` folder.
 Elsewhere, put it in a scratch folder outside the repo.
 The file lets you cite the page, show it again, and hand it from a worker to its lead.
 
@@ -60,11 +60,11 @@ The reply says what the page means, the conclusion or the decision it supports, 
 
 ## A running app
 
-To show a web app or a simulator as it runs, follow [Proving on the real surface](../tstack/references/runtime-t3.md#proving-on-the-real-surface).
+To show a web app or a simulator as it runs, follow [Proving on the real surface](../sstack/references/runtime-t3.md#proving-on-the-real-surface).
 That section owns when to use T3's browser and device tools, which tab to reuse, and which tabs to close.
 A screenshot you saved from them goes into a page by its absolute path.
 
-## In a tstack task
+## In an sstack task
 
 A worker's `html_render` shows only in the worker's own thread, which the human may never open.
 So a worker writes its page to the task folder and returns the path, and the lead previews and shows it.

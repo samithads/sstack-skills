@@ -14,7 +14,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners. Use the `arena runners` role in the tstack models file, one runner per seat, as the tstack skill's [dispatch reference](../tstack/references/dispatch.md) says. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive.
+3. Pick the runners. Use the `arena runners` role in the sstack models file, one runner per seat, as the sstack skill's [dispatch reference](../sstack/references/dispatch.md) says. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -25,7 +25,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one readonly judge subagent. The judge is never from your own vendor, and Fable counts as Claude for that check. Resolve it with `tstack.mjs seat "arena cross-judge pool" --runtime <runtime> --task <id> --cross <your model ID> --avoid <each candidate's model ID>`, as the tstack skill's [dispatch reference](../tstack/references/dispatch.md#seats) says. When it refuses because no seat is outside your family, or prints an `inherit` seat because every seat runs on your own model, as on the standalone runtime, no other family can judge: skip the judge, pick the base alone in Phase D, and say so. Any other refusal, such as a missing role, follows the dispatch reference's Seats. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
+After all Phase B candidates complete, spawn one readonly judge subagent. The judge is never from your own vendor, and Fable counts as Claude for that check. Resolve it with `sstack.mjs seat "arena cross-judge pool" --runtime <runtime> --task <id> --cross <your model ID> --avoid <each candidate's model ID>`, as the sstack skill's [dispatch reference](../sstack/references/dispatch.md#seats) says. When it refuses because no seat is outside your family, or prints an `inherit` seat because every seat runs on your own model, as on the standalone runtime, no other family can judge: skip the judge, pick the base alone in Phase D, and say so. Any other refusal, such as a missing role, follows the dispatch reference's Seats. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
 
 Give `--avoid` one model ID per candidate, comma-separated, so the script prefers a judge whose model ran no candidate and otherwise the one that wrote the fewest.
 When the judge's model ran a candidate, say so in the synthesis note.

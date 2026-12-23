@@ -11,7 +11,7 @@ Make the agent able to do it, and you stop being the bottleneck.
 Put what done means in your first request:
 
 ```text
-$tstack add JSON output to this command. The text output stays byte-identical, the JSON parses, and both run against the sample project. Show me the evidence.
+$sstack add JSON output to this command. The text output stays byte-identical, the JSON parses, and both run against the sample project. Show me the evidence.
 ```
 
 The lead now has three checks it can run, not a mood to satisfy.
@@ -20,7 +20,7 @@ A check it could not run is reported as inconclusive, and a confident report wit
 
 Match the check to the change:
 - a CLI change runs the real command;
-- a UI change walks the changed flow in the running app, and when it must match a reference pixel for pixel, the [Visual parity playbook](../../skills/tstack/playbooks/visual-parity.md) diffs screenshots against a frozen baseline instead of judging by eye;
+- a UI change walks the changed flow in the running app, and when it must match a reference pixel for pixel, the [Visual parity playbook](../../skills/sstack/playbooks/visual-parity.md) diffs screenshots against a frozen baseline instead of judging by eye;
 - a UI change built from a design, such as a Figma link or a design file you name in the request, gets a scenario matrix written before any test, and each row shows the design and the built screen side by side;
 - a parser or migration replays a saved input;
 - a performance change compares before and after measurements;
@@ -29,10 +29,10 @@ Match the check to the change:
 Ask for the proof as an artifact you can inspect yourself: the failing test and then the passing one, a before and after recording, the trace, the screenshot.
 For a feature, a bug fix or a large effort, the lead writes it as one table in `evidence/verify.md`: each claim, the action a user takes, the file that proves it, and a verdict of passed, failed or blocked.
 It copies the few artifacts it cites into `evidence/proof/` and shows you the table at the end, as a page on T3.
-`tstack.mjs check` refuses a proof that cites no evidence file, so a confident sentence alone cannot pass.
+`sstack.mjs check` refuses a proof that cites no evidence file, so a confident sentence alone cannot pass.
 With PR delivery, the PR shows each changed screen before and after.
 To keep each repair round short, the lead runs the checks most likely to fail first, reuses a claim whose inputs have not changed since it passed, and deletes old run output that nothing cites.
-The rules live in [references/proof.md](../../skills/tstack/references/proof.md).
+The rules live in [references/proof.md](../../skills/sstack/references/proof.md).
 If the fix already merged, ask for the same check again on the default branch.
 An artifact beats a plausible explanation, because you can challenge it without replaying the run.
 
@@ -43,7 +43,7 @@ A warm cache, a debug build on one side, or work that never ran inside the timed
 Before you report or act on a number, ask for the check:
 
 ```text
-$tstack use benchmark-checklist to vet the export speedup before it goes in the PR.
+$sstack use benchmark-checklist to vet the export speedup before it goes in the PR.
 ```
 
 [benchmark-checklist](../../skills/benchmark-checklist/SKILL.md) asks seven questions, and wants evidence from a run for each:
@@ -66,7 +66,7 @@ The UI check above needs a scripted way to run your app.
 If your project has none, ask:
 
 ```text
-$tstack create a verification skill for this project.
+$sstack create a verification skill for this project.
 ```
 
 `create-verification-skill` works out how the app launches, what can drive it, and what evidence proves each feature works.
@@ -77,11 +77,11 @@ From then on, "verify it in the app" is a step any lead can run.
 Name it in a request when you want the proof in a specific form:
 
 ```text
-$tstack build the bulk-archive action. Use verify-<app> to verify your changes, and show me a recording and screenshots as proof.
+$sstack build the bulk-archive action. Use verify-<app> to verify your changes, and show me a recording and screenshots as proof.
 ```
 
 ```text
-$tstack repro this with verify-<app>. If it repros on the default branch, fix it and show me a recording as proof.
+$sstack repro this with verify-<app>. If it repros on the default branch, fix it and show me a recording as proof.
 ```
 
 Treat the verification skill as infrastructure.
@@ -132,7 +132,7 @@ A lead that an autopilot's coordinator launched asks the coordinator instead, an
 
 ## Merge on your word
 
-When a lead finishes, it runs `tstack.mjs check`, and tells you what changed, who it is for, how it was proved, and what the next maintainer inherits.
+When a lead finishes, it runs `sstack.mjs check`, and tells you what changed, who it is for, how it was proved, and what the next maintainer inherits.
 For `pr` delivery it gives you the PR's URL.
 Then it asks whether to merge.
 
@@ -145,10 +145,10 @@ Ask for PR delivery in your request, such as "open a PR for it".
 Nothing merges without your explicit word, whatever else you said.
 
 To stop being asked, give the lead a standing grant, such as "merge PRs once the verification and the reviews pass".
-The lead writes it to `.tstack/grants.md` in your words, checks its conditions on the exact commit before each merge, and quotes it whenever it uses it.
+The lead writes it to `.sstack/grants.md` in your words, checks its conditions on the exact commit before each merge, and quotes it whenever it uses it.
 Delete the file, or tell the lead, to withdraw it.
 
-To step away from one task, say "full stop" or "full send" in your request, as the [router's Autonomy section](../../skills/tstack/SKILL.md#autonomy) defines.
+To step away from one task, say "full stop" or "full send" in your request, as the [router's Autonomy section](../../skills/sstack/SKILL.md#autonomy) defines.
 "Full stop" has the lead deliver a PR and babysit it to merge-ready without you, using whichever test method its proof needs, even one your project says to ask about first.
 "Full send" does the same and merges the PR once `check` passes and `pr-state` prints `READY`, because the lead records it as a grant for that one PR.
 
@@ -162,7 +162,7 @@ A green check list does not mean a stack is safe to land.
 Ask for Shipping:
 
 ```text
-$tstack ship the open stack from #41 up.
+$sstack ship the open stack from #41 up.
 ```
 
 The lead has a worker who did not write the code verify each PR on the real surface, then finds the run of verified PRs from the bottom.

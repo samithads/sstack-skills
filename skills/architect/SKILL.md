@@ -10,4 +10,4 @@ Before writing code, trace every system the change touches, then sketch two diff
 
 For a large or contested design, run the **arena** skill instead of sketching alone.
 
-In a tstack task, the lead writes the sketch and stops there, and the playbook's next step delegates the code to a worker with the sketch as its contract.
+In an sstack task, the lead writes the sketch and stops there, and the playbook's next step delegates the code to a worker with the sketch as its contract.

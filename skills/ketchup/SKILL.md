@@ -14,7 +14,7 @@ Use [`/bro`](../bro/SKILL.md)'s voice, not its task: plain words, short sentence
 
 Keep this turn read-only. Make visuals only from what you already have: do not change code, start an app or a job, or post anything. Collect your own work since that message, reports from subagents, and messages from anyone else in this chat. Check the current state of each PR, CI run, or agent this chat touched. Check each number you will show against the facts it comes from, and say so when you correct one.
 
-In a tstack task, a lead reads its workers' state with the runtime reference's collect (T3 `task_status`).
+In an sstack task, a lead reads its workers' state with the runtime reference's collect (T3 `task_status`).
 It reads each PR's current state with `gh pr view <pr> --json state,mergeStateStatus,reviewDecision,statusCheckRollup`.
 On T3, the thread's PRs come from `list_thread_pull_requests`.
 

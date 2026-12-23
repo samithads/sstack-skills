@@ -24,10 +24,10 @@ Run the two thermo review passes as read-only reviewers in parallel, then synthe
 If individual summaries are already visible to the user, do not restate them wholesale.
 Surface the unified verdict, the highest-signal findings, and any remaining uncertainty.
 
-## In a tstack task
+## In an sstack task
 
-A lead delegates the two reviewers as read-only workers, as the tstack skill's [dispatch reference](../tstack/references/dispatch.md) says, both in one response.
-Resolve the seats with `node <tstack skill directory>/scripts/tstack.mjs seat "interrogate reviewers" --runtime <runtime> --task <id>`.
+A lead delegates the two reviewers as read-only workers, as the sstack skill's [dispatch reference](../sstack/references/dispatch.md) says, both in one response.
+Resolve the seats with `node <sstack skill directory>/scripts/sstack.mjs seat "interrogate reviewers" --runtime <runtime> --task <id>`.
 Run the bug and security reviewer on the first seat.
 Run the code-quality reviewer on the first seat of a different model family on that line.
 
@@ -37,4 +37,4 @@ The bug and security worker writes `results/thermo-bugs.md`, and the code-qualit
 Synthesize after both results arrive.
 Name each reviewer's model family, and weight findings both reviewers found.
 
-Outside a tstack task, use the harness's own subagents, one per rubric, and give each the same material.
+Outside an sstack task, use the harness's own subagents, one per rubric, and give each the same material.

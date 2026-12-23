@@ -16,7 +16,7 @@ The lead writes both shapes and the pick to `evidence/design.md`, and the worker
 To see the design before any code is written, say so when you start the task:
 
 ```text
-$tstack design the import pipeline before writing code, and show me the design first. I care most about how callers use it.
+$sstack design the import pipeline before writing code, and show me the design first. I care most about how callers use it.
 ```
 
 The lead then opens a decision with the design, asks you in its own thread, and waits for your answer.
@@ -51,10 +51,10 @@ Never take the first design.
 Ask for a few, and pick from evidence you can see:
 
 ```text
-$tstack prototype a few options for the new dropdown menu. Take screenshots or recordings for me to compare.
+$sstack prototype a few options for the new dropdown menu. Take screenshots or recordings for me to compare.
 ```
 
-The [Prototype playbook](../../skills/tstack/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings.
+The [Prototype playbook](../../skills/sstack/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings.
 It also works for behavior and algorithms, not only UI.
 Prototypes let the lead answer its own open questions by running something instead of asking you.
 
@@ -62,7 +62,7 @@ The same idea scales up to a real design.
 Pair `architect` with prototypes, and keep a review gate:
 
 ```text
-$tstack we need rate limiting for external webhooks. Architect it first, and answer open questions with prototypes. Let me review before proceeding.
+$sstack we need rate limiting for external webhooks. Architect it first, and answer open questions with prototypes. Let me review before proceeding.
 ```
 
 Do not spend adversaries on an abstract plan.
@@ -77,7 +77,7 @@ When several writers build competing options at once, give parallel writers thei
 For a package or API that other code will use, start with the doc a user would read:
 
 ```text
-$tstack write a tutorial for how I would use the new config package first. Then explain why it beats the current one.
+$sstack write a tutorial for how I would use the new config package first. Then explain why it beats the current one.
 ```
 
 Writing the tutorial first forces the caller's view, and the doc becomes a target the agent checks its work against.
@@ -88,11 +88,11 @@ Name `technical-writing` when the doc itself matters, so a tutorial stays a tuto
 When you want a written plan, ask for it once the design is settled:
 
 ```text
-$tstack turn this design into a plan. Small verifiable PRs, each with its own verification steps. Don't build yet.
+$sstack turn this design into a plan. Small verifiable PRs, each with its own verification steps. Don't build yet.
 ```
 
-The [Multi-phase plan playbook](../../skills/tstack/playbooks/multi-phase-plan.md) settles open questions by prototype, then writes the design and the spec for your approval, and does not build.
-To build the approved plan, start a [Figure it out](../../skills/tstack/playbooks/figure-it-out.md) task on it.
+The [Multi-phase plan playbook](../../skills/sstack/playbooks/multi-phase-plan.md) settles open questions by prototype, then writes the design and the spec for your approval, and does not build.
+To build the approved plan, start a [Figure it out](../../skills/sstack/playbooks/figure-it-out.md) task on it.
 [Plan work across phases](08-plan-across-phases.md) covers the plan and the gates it asks you to approve.
 
 For a migration, state the bar in the prompt, such as "the result must match the original exactly, bugs included".

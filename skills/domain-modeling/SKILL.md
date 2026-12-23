@@ -40,7 +40,7 @@ Offer an ADR only when all three hold:
 
 If any one is missing, skip the ADR.
 
-## In a tstack task
+## In an sstack task
 
 `CONTEXT.md` and ADRs are project files.
 The lead writes them in its checkout and commits them as a docs stage.

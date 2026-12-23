@@ -10,7 +10,7 @@ Synthesize; do not interview.
 Every decision the spec needs was made earlier, so the spec records decisions instead of making them.
 
 A decision the spec needs that nothing settled is a gap, not a guess.
-Put that one question to the human, in a tstack task as a `question` decision, and write the rest while it is open.
+Put that one question to the human, in an sstack task as a `question` decision, and write the rest while it is open.
 A spec that must depart from the approved design is a design change: stop and get the design approved again before writing on.
 
 ## 1. Read the ground
@@ -29,7 +29,7 @@ Without an approved design, sketch the seams first.
 Prefer existing seams to new ones, and the highest seam possible.
 The fewer seams the better; the ideal is one.
 Confirm the sketch with the human before step 3.
-In a tstack task, open a `question` decision under [decisions](../tstack/references/decisions.md#open-a-decision-lead) instead.
+In an sstack task, open a `question` decision under [decisions](../sstack/references/decisions.md#open-a-decision-lead) instead.
 
 ## 3. Write
 
@@ -49,11 +49,11 @@ Inline it in the decision it encodes, trimmed to the decision-rich lines, and sa
 
 Done when all four hold.
 
-## In a tstack task
+## In an sstack task
 
-The [Multi-phase plan](../tstack/playbooks/multi-phase-plan.md) playbook owns a task's spec: its skeleton, its checker and its gate.
+The [Multi-phase plan](../sstack/playbooks/multi-phase-plan.md) playbook owns a task's spec: its skeleton, its checker and its gate.
 In a task that runs it, follow that playbook instead of the template below.
-Never edit the approved design while writing; a changed subject is a new decision under [decisions](../tstack/references/decisions.md#open-a-decision-lead).
+Never edit the approved design while writing; a changed subject is a new decision under [decisions](../sstack/references/decisions.md#open-a-decision-lead).
 
 ## Template
 
