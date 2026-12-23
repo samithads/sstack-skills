@@ -20,10 +20,11 @@ SECURITY.md                 what to report and how
 
 ## Rules
 
-- Never name the upstream projects this skill set came from, in any file, file name, branch or commit message.
-  Say "upstream" when you must refer to them.
-  `LICENSE.md` names them in its third-party notices, which their licenses require, so keep those as they are.
-  A skill adapted from a new source gets its notice there.
+- Name the upstream sources this skill set came from only in the Credits section of `README.md` and in the third-party notices of `LICENSE.md`.
+  Never name them anywhere else: not in skills, docs, file names, branches or commit messages.
+  Say "upstream" when you must refer to them there.
+  Their licenses require the notices in `LICENSE.md`, so keep those as they are.
+  A skill adapted from a new source gets its notice there, and its source, author, license, URL and commit in Credits.
 - Scripts own facts and agents own judgment.
   A rule that can be checked exactly belongs in `sstack.mjs`, not in more skill text.
 - One owner per rule.
