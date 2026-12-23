@@ -7,11 +7,11 @@ To build it, start a **Figure it out** task on the approved spec.
 Ask in your own words:
 
 ```text
-$tstack plan moving the notes API from REST to tRPC, in phases. I want to approve the design and the spec. Don't build yet.
+$sstack plan moving the notes API from REST to tRPC, in phases. I want to approve the design and the spec. Don't build yet.
 ```
 
 ```text
-$tstack figure it out: build the approved spec in docs/notes-trpc/spec.md, phase by phase.
+$sstack figure it out: build the approved spec in docs/notes-trpc/spec.md, phase by phase.
 ```
 
 ## Settle it before you build
@@ -23,13 +23,13 @@ You can run three of the planning skills yourself, before or without a playbook:
 - `to-tickets` splits an approved spec or plan into tracer-bullet tickets, one file each, with an index.
 
 ```text
-$tstack grill me on this plan before anyone builds. The plan: move the notes API to tRPC.
+$sstack grill me on this plan before anyone builds. The plan: move the notes API to tRPC.
 ```
 
 A lead grills you in its own thread, because it is the agent you talk to.
 A lead that an autopilot's coordinator launched opens a `question` decision instead, and the coordinator asks you.
 A worker puts its open questions in its result file.
-[decisions.md](../../skills/tstack/references/decisions.md) says what goes to you.
+[decisions.md](../../skills/sstack/references/decisions.md) says what goes to you.
 
 `domain-modeling` and `codebase-design` give the grill and the design a shared vocabulary, and `handoff` and `two-axis-review` serve the lead's own steps.
 `handoff` writes the file a fresh session starts from, and `two-axis-review` reviews a frozen diff or document on standards and on spec.
@@ -58,7 +58,7 @@ The lead brings each gate to you in its thread, with its summary.
 Approve it, or say what to change.
 A change makes a new gate, and the gates after it come round again.
 
-`tstack.mjs check` will not let the lead report done until each gate has your recorded `granted`.
+`sstack.mjs check` will not let the lead report done until each gate has your recorded `granted`.
 
 ## The spec
 

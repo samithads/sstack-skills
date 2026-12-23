@@ -6,7 +6,7 @@
 //   node chart.mjs stale <chart.mmd>... [--root <dir>]
 //
 // --root is the folder that `%% src:` paths start from: the Git checkout around the current folder by default.
-// Rendering uses pele@1.9.0, which the first check or render installs into ~/.tstack/cache with npm.
+// Rendering uses pele@1.9.0, which the first check or render installs into ~/.sstack/cache with npm.
 // Set PELE to the path of a pele.js to use another copy.
 // The t3 theme takes its colors from a T3 thread, so it writes an HTML page for T3's html_render instead of an SVG.
 // check counts the arrows Pele draws, and says when a chart has more than 20.
@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SKILL_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 const PELE_VERSION = "1.9.0";
-const PELE_CACHE = join(homedir(), ".tstack", "cache", `pele-${PELE_VERSION}`);
+const PELE_CACHE = join(homedir(), ".sstack", "cache", `pele-${PELE_VERSION}`);
 const KIND = /^%%\s*chart:\s*(\S+)\s*$/m;
 const SYNCED = /^%%\s*synced:\s*(\S+)\s*$/m;
 const SRC = /^%%\s*src:(.*)$/;

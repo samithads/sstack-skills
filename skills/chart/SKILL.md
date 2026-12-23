@@ -29,7 +29,7 @@ The step is done when each planned chart has one question.
 ## 3. Write the chart
 
 Write each chart as a `.mmd` file.
-Keep it outside the repo, or in the task folder in a tstack task, unless the human asks for it in the repo.
+Keep it outside the repo, or in the task folder in an sstack task, unless the human asks for it in the repo.
 
 The first line says what the chart shows:
 - `%% chart: code` maps code that exists;
@@ -91,7 +91,7 @@ The step is done when the check prints `ok` for every chart.
 The check proves that each citation exists, not that the cited code does what the arrow says.
 Read each cited line and confirm it does what its box or arrow claims.
 Confirm also that the citations cover everything the label claims, since a citation to part of the code passes the check.
-In a tstack task the [charting playbook](../tstack/playbooks/charting.md) hands this to a reviewer who did not draw the chart.
+In an sstack task the [charting playbook](../sstack/playbooks/charting.md) hands this to a reviewer who did not draw the chart.
 Fix or remove every part that does not hold, then check again.
 The step is done when every part of every code chart holds.
 

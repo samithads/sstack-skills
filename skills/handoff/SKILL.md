@@ -25,10 +25,10 @@ At a boundary, ask these in order and take the first yes:
    Clearing a session that does matter loses the why behind the work, and reading the diff back does not recover it.
 3. **Hand off?**
    Yes when the work is moving: to another harness, another directory or repository, another person, or a side task found mid-phase.
-   In a tstack task, a lead whose window is out of room also hands off; see [In a tstack task](#in-a-tstack-task).
+   In an sstack task, a lead whose window is out of room also hands off; see [In an sstack task](#in-an-sstack-task).
 4. **Helper?**
    Yes when the next step runs without steering, such as a review of a frozen diff.
-   Give it to a helper your role allows under [dispatch](../tstack/references/dispatch.md) and keep this session as it is.
+   Give it to a helper your role allows under [dispatch](../sstack/references/dispatch.md) and keep this session as it is.
 5. **Otherwise compact**, with an instruction that names the next phase.
 
 Clear and compact are commands the human types; an agent cannot run them on its own session.
@@ -37,7 +37,7 @@ These are judgment calls, and the same boundary can go either way.
 
 ## Write the file
 
-Write to the path [In a tstack task](#in-a-tstack-task) gives, or, outside a task, to a new file in the OS temp directory, never the workspace.
+Write to the path [In an sstack task](#in-an-sstack-task) gives, or, outside a task, to a new file in the OS temp directory, never the workspace.
 The temp directory is `$TMPDIR`, else `/tmp`, or `%TEMP%` on Windows.
 Print the path when done.
 If an argument named what the next session will do, shape the file around that.
@@ -54,12 +54,12 @@ Include:
 Redact secrets and personal data: API keys, tokens, passwords, and anything identifying a person.
 Write `<redacted>` in their place.
 
-## In a tstack task
+## In an sstack task
 
 A lead hands off when its window is out of room at a phase boundary; otherwise it continues or delegates.
 Workers never hand off: each gets a fresh context per brief, and unfinished work goes in the result file.
 
-1. Settle the checkout and workers as [pause-safely](../tstack/playbooks/pause-safely.md) steps 1 to 3 say.
+1. Settle the checkout and workers as [pause-safely](../sstack/playbooks/pause-safely.md) steps 1 to 3 say.
    Commit a verified stage first if one is ready.
 2. Write `tasks/<id>/evidence/handoff-N.md` under the task home, where N is one more than the highest existing handoff number, starting at 1.
    The brief and the evidence files already hold the task's identity and progress, so point at them instead of restating them.
@@ -69,7 +69,7 @@ Workers never hand off: each gets a fresh context per brief, and unfinished work
 ## Relaunching a lead
 
 Start a fresh lead on the same worktree and branch, once the old lead's turn has ended or, for your own handoff, as your last action.
-Use the runtime's launch-lead for a handoff: [T3](../tstack/references/runtime-t3.md#launch-lead), [Herdr](../tstack/references/runtime-herdr.md#launch-lead) or [standalone](../tstack/references/runtime-standalone.md#launch-lead).
+Use the runtime's launch-lead for a handoff: [T3](../sstack/references/runtime-t3.md#launch-lead), [Herdr](../sstack/references/runtime-herdr.md#launch-lead) or [standalone](../sstack/references/runtime-standalone.md#launch-lead).
 
 `git worktree list` shows the worktree and its branch.
 Add one line under the launch block: `Pick up from <path to the handoff file>, following the session-pickup playbook.`
@@ -97,7 +97,7 @@ The phase-boundary tree above does not apply to it.
    - anything else only this session knows: dead ends, and the skills the next coordinator should load.
 
    Redact secrets and personal data as [Write the file](#write-the-file) says.
-3. Tell the human the path, and to start a new thread in the primary checkout with the tstack skill and the same program.
+3. Tell the human the path, and to start a new thread in the primary checkout with the sstack skill and the same program.
    Then stop working in this session.
 
-A new coordinator reads the newest `<home>/handoff/coordinator-*.md` first, as the tstack skill's [coordinator reference](../tstack/references/coordinator.md) says.
+A new coordinator reads the newest `<home>/handoff/coordinator-*.md` first, as the sstack skill's [coordinator reference](../sstack/references/coordinator.md) says.

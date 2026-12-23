@@ -23,7 +23,7 @@ Give each designer the same technical brief (paths, coupling, dependency categor
 - Make the most common caller's case trivial.
 - Put ports and adapters at every cross-seam dependency, when the candidate has such dependencies.
 
-Designers are read-only helpers the designing agent launches under [dispatch](../tstack/references/dispatch.md).
+Designers are read-only helpers the designing agent launches under [dispatch](../sstack/references/dispatch.md).
 A lead that wants independent candidates with a judge uses [architect](../architect/SKILL.md) instead.
 
 Each design returns:

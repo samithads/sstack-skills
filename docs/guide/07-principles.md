@@ -1,6 +1,6 @@
 # Steer with principle names
 
-tstack ships 24 engineering principles as skills.
+sstack ships 24 engineering principles as skills.
 Leads read the ones a step applies, and their final report names each principle and the decision it changed.
 You use the names to steer: each name points at a complete rule the agent can read, so one phrase redirects work more precisely than a paragraph.
 

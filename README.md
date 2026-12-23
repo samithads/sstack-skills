@@ -1,4 +1,4 @@
-# tstack-skills
+# sstack-skills
 
 sstack-skills is based on tstack-skills by Tashila-109; see CREDITS.md.
 
@@ -11,7 +11,7 @@ Every step leaves an evidence file that the next step reads, and a script refuse
 So the rigor is checked, not assumed.
 
 ```text
-/tstack users see "Hello, undefined" when they pass a name. Repro first, then fix it.
+/sstack users see "Hello, undefined" when they pass a name. Repro first, then fix it.
 Done means `node greet.mjs Ada` prints "Hello, Ada".
 ```
 
@@ -25,18 +25,18 @@ The lead reproduces the bug, traces the cause, has a worker write a failing test
 - **Skills behind the steps.**
   Exploring code (`how`, `why`), design bakeoffs (`architect`, `arena`), adversarial review (`interrogate`, `two-axis-review`), test-first fixes (`tdd`), and 24 engineering principles you can steer by name.
 - **Evidence you can read.**
-  Each task keeps its brief, the repro, the mechanism, the red and green test runs, each reviewer's findings, and a final report in `.tstack/tasks/<id>/`.
+  Each task keeps its brief, the repro, the mechanism, the red and green test runs, each reviewer's findings, and a final report in `.sstack/tasks/<id>/`.
 - **You stay in charge.**
   Nothing merges, deploys or gets deleted without your word.
 
 ## Where it runs
 
-tstack works in any agent harness that loads skills.
+sstack works in any agent harness that loads skills.
 An orchestrator adds automation on top.
 
 | Runtime | Workers run as | Tasks start | Best for |
 | --- | --- | --- | --- |
-| **Any harness**: Claude Code, Codex, Cursor, OpenCode, Pi and others | Your harness's own subagents, on your lead's model | You open a session per task; the lead makes the worktree and tells you where | Trying tstack, or working in the tool you already use |
+| **Any harness**: Claude Code, Codex, Cursor, OpenCode, Pi and others | Your harness's own subagents, on your lead's model | You open a session per task; the lead makes the worktree and tells you where | Trying sstack, or working in the tool you already use |
 | **[T3 Code](https://t3.codes)** | T3 child tasks, on the model each role names, waking the lead when done | You open a thread in **New worktree** mode | Running several tasks at once with a sidebar of threads |
 | **[Herdr](https://herdr.dev)** | Agent panes beside the lead, on the model each role names | You start a pane; the lead opens a tab per task | Terminal-first work across Claude Code, Codex and Pi |
 
@@ -50,7 +50,7 @@ Install the GitHub CLI `gh` if you want tasks delivered as pull requests.
 **1. Install the skills globally**, choosing the harnesses you use:
 
 ```sh
-npx skills add Tashila-109/tstack-skills -g -a claude-code codex cursor opencode pi -y
+npx skills add samithads/sstack-skills -g -a claude-code codex cursor opencode pi -y
 ```
 
 Leave out `-a ... -y` to pick harnesses from a list.
@@ -60,10 +60,10 @@ Start your agent in a Git repository with at least one commit, and run the setup
 
 | Harness | Setup | Start a task |
 | --- | --- | --- |
-| Claude Code, Cursor | `/tstack-setup` | `/tstack` |
-| Codex, or any T3 thread | `$tstack-setup` | `$tstack` |
-| Pi | `/skill:tstack-setup` | `/skill:tstack` |
-| Anything else | `Read ~/.agents/skills/tstack-setup/SKILL.md and follow it.` | `Read ~/.agents/skills/tstack/SKILL.md and follow it.`, then your request |
+| Claude Code, Cursor | `/sstack-setup` | `/sstack` |
+| Codex, or any T3 thread | `$sstack-setup` | `$sstack` |
+| Pi | `/skill:sstack-setup` | `/skill:sstack` |
+| Anything else | `Read ~/.agents/skills/sstack-setup/SKILL.md and follow it.` | `Read ~/.agents/skills/sstack/SKILL.md and follow it.`, then your request |
 
 **3. Start a task** with your goal and how you will know it is done.
 The lead tells you which playbook it chose and where to continue.
@@ -87,7 +87,7 @@ The lead tells you which playbook it chose and where to continue.
 - [Concepts](docs/concepts.md): why the workflow is built this way.
 - [Reference](docs/reference.md): files, commands, the models file and every skill.
 
-Not sure which skill or playbook fits? Ask `/tstack-help`, `$tstack-help` in Codex, or `/skill:tstack-help` in Pi.
+Not sure which skill or playbook fits? Ask `/sstack-help`, `$sstack-help` in Codex, or `/skill:sstack-help` in Pi.
 
 ## Contributing
 

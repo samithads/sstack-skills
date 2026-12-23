@@ -13,7 +13,7 @@ The frontier is every ticket whose blockers are all done, and any frontier ticke
 
 Read the whole spec, the design it came from, the project's `CONTEXT.md`, and the ADRs for the area.
 Use the glossary's words in ticket titles and bodies, and respect the ADRs.
-A ticket that needs a decision the spec does not make is a spec gap: put that question to the human, in a tstack task as a `question` decision, instead of deciding it in a ticket.
+A ticket that needs a decision the spec does not make is a spec gap: put that question to the human, in an sstack task as a `question` decision, instead of deciding it in a ticket.
 
 ## 2. Look for prefactoring
 
@@ -73,11 +73,11 @@ Put these three questions to the human with the index:
 - Should any tickets be merged or split?
 
 Revise the tickets and the index until the human approves the breakdown.
-In a tstack task the approval is a decision on the index, as [decisions](../tstack/references/decisions.md) says, so the questions go into that decision.
+In an sstack task the approval is a decision on the index, as [decisions](../sstack/references/decisions.md) says, so the questions go into that decision.
 
-## In a tstack task
+## In an sstack task
 
-No tstack playbook writes tickets: Multi-phase plan keeps the phases in one spec.
+No sstack playbook writes tickets: Multi-phase plan keeps the phases in one spec.
 When the human asks for tickets anyway, the lead writes them in its own context, after the spec is approved.
 Tickets are execution state, not project files: they stay uncommitted under the task home, and the committed spec stays the durable record.
 
@@ -90,7 +90,7 @@ Bracket the set with two verification tickets, both run on the `verify` seat:
   Every other ticket blocks it.
   Its criteria are the spec's user-visible outcomes, checked against the baseline.
 
-Never edit the approved index; a changed subject is a new decision under [decisions](../tstack/references/decisions.md#open-a-decision-lead).
+Never edit the approved index; a changed subject is a new decision under [decisions](../sstack/references/decisions.md#open-a-decision-lead).
 The lead tracks progress in each ticket's `Status` line instead: `ready`, then `done <sha>` once the ticket is committed, reviewed, and verified.
 
 ## Ticket template

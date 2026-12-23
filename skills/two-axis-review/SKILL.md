@@ -44,7 +44,7 @@ List what the change was asked to do:
 3. The task brief's goal and finish, and the human's later words in decisions and steers.
 4. For a `doc` scope, the record the document must honor: the grill record for a design, the approved design for a spec.
 
-Every tstack task has a brief, so the spec axis always has at least its goal and finish.
+Every sstack task has a brief, so the spec axis always has at least its goal and finish.
 
 ## 3. Find the standards sources
 
@@ -54,7 +54,7 @@ The reviewer brings the smell baseline from [REVIEWER.md](REVIEWER.md) itself.
 
 ## 4. Brief and delegate both reviewers
 
-Write one brief per axis under the task home, at `tasks/<id>/briefs/review-<label>-standards.md` and `tasks/<id>/briefs/review-<label>-spec.md`, so `tstack.mjs check` holds the task until each has a result.
+Write one brief per axis under the task home, at `tasks/<id>/briefs/review-<label>-standards.md` and `tasks/<id>/briefs/review-<label>-spec.md`, so `sstack.mjs check` holds the task until each has a result.
 `<label>` names the deliverable under review, such as `01` for a ticket, `design`, or `final` for the branch.
 Every round on that deliverable reuses its label, so each round's briefs and aggregate replace the last round's, and `<label>.md` always covers the last reviewed head.
 Each brief carries:
@@ -65,9 +65,9 @@ Each brief carries:
 - that axis's sources from step 2 or step 3, by absolute path;
 - the line `Read <this skill's directory>/REVIEWER.md and follow the <axis> section.`, with the directory as an absolute path.
 
-Resolve the seats with `tstack.mjs seat review --runtime <runtime> --task <id>`.
+Resolve the seats with `sstack.mjs seat review --runtime <runtime> --task <id>`.
 The first seat reviews standards and the second reviews spec.
-Delegate both at once, as [dispatch](../tstack/references/dispatch.md) says, named `review-<label>-standards` and `review-<label>-spec`, with result files at `tasks/<id>/results/review-<label>-<axis>.md`.
+Delegate both at once, as [dispatch](../sstack/references/dispatch.md) says, named `review-<label>-standards` and `review-<label>-spec`, with result files at `tasks/<id>/results/review-<label>-<axis>.md`.
 The `review` seats should run models from different families, so each axis also gets an independent model.
 For a `doc` scope, prefer review seats whose model did not write the document, and say in the aggregate which seats you used.
 Each round after the first lists the previous round's accepted findings in both briefs, so the reviewers confirm each fix, including a fix the lead wrote.
@@ -93,7 +93,7 @@ That reranking is what the separation exists to prevent.
 
 ## 7. Act on the findings
 
-Decide each finding under [decisions](../tstack/references/decisions.md#what-a-lead-decides-alone).
+Decide each finding under [decisions](../sstack/references/decisions.md#what-a-lead-decides-alone).
 The scope counts as reviewed only when no accepted Must remains.
 Only an accepted Must gets a repair and another review: the repair makes a new head, and a new head needs a fresh review on both axes.
 Round 1 reviews the whole scope.
@@ -121,9 +121,9 @@ When two rounds in a row accept a Must of the same class, such as two races on o
 Find the shared premise as [principle-attack-the-premise](../principle-attack-the-premise/SKILL.md) says, and make the next repair remove it.
 A round collects both axes on one frozen head for one deliverable.
 A repair series follows that deliverable across heads under its one label.
-After three complete rounds with an accepted Must still open, open a `question` decision named `review-<label>` under [decisions](../tstack/references/decisions.md#open-a-decision-lead), with the rounds and the open findings, and the last round's frozen head as its subject.
+After three complete rounds with an accepted Must still open, open a `question` decision named `review-<label>` under [decisions](../sstack/references/decisions.md#open-a-decision-lead), with the rounds and the open findings, and the last round's frozen head as its subject.
 Wait for the human's answer before another repair or round 4.
 Each answered `review-<label>` decision allows three more rounds, and the next one is named `review-<label>-2`, then `review-<label>-3`.
-`tstack.mjs check` refuses a task whose aggregate names a round past what its answered decisions allow.
+`sstack.mjs check` refuses a task whose aggregate names a round past what its answered decisions allow.
 It reads the round, and for `--head` the head, only from a first line in exactly that `Head <sha>, round <n>` shape.
 Record the repair series, round number, each earlier round's head and accepted Musts, and any checkpoint decision in the aggregate.

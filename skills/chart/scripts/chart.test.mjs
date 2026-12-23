@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { Refusal, check, loadPele, parseChart, render, stale, styled } from "./chart.mjs";
 
-const PELE_ENTRY = process.env.PELE ?? join(homedir(), ".tstack", "cache", "pele-1.9.0", "node_modules", "pele", "dist", "pele.js");
+const PELE_ENTRY = process.env.PELE ?? join(homedir(), ".sstack", "cache", "pele-1.9.0", "node_modules", "pele", "dist", "pele.js");
 
 class PeleError extends Error {
 	name = "PeleError";

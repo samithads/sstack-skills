@@ -6,7 +6,7 @@ Five skills help: `how` explains what the code does now, `why` digs up the reaso
 Ask for any of them in a new thread, and the lead briefs a scout task on the Investigation playbook:
 
 ```text
-$tstack how do we dedupe notifications? Is there an N+1 when we look up subscribers?
+$sstack how do we dedupe notifications? Is there an N+1 when we look up subscribers?
 ```
 
 The lead runs `how`, and `why` when you ask why, writes the answer to `evidence/how.md`, and turns it into `report.md`.
@@ -18,10 +18,10 @@ The lead tells you the findings, not just a notice that the work is done.
 When the cause is unclear, ask for findings, not a fix:
 
 ```text
-$tstack investigate why background jobs time out every few hours. Give me what we know, what data you used, and your best hypotheses. Don't change any code yet.
+$sstack investigate why background jobs time out every few hours. Give me what we know, what data you used, and your best hypotheses. Don't change any code yet.
 ```
 
-"Don't change any code yet" routes this to the [Investigation playbook](../../skills/tstack/playbooks/investigation.md).
+"Don't change any code yet" routes this to the [Investigation playbook](../../skills/sstack/playbooks/investigation.md).
 It traces the code, adds `why` for questions about motivation, and returns a cited explanation.
 For a choice between options, it returns a recommendation with a trade-offs table.
 Asking "what data you used" makes the agent separate its evidence from its guesses.
@@ -35,7 +35,7 @@ It sends one read-only worker on your `judgment and prose` seat, which explores 
 ## Dig up history with why
 
 ```text
-$tstack why was the retry limit set to five? Does the reason still hold?
+$sstack why was the retry limit set to five? Does the reason still hold?
 ```
 
 `why` answers from the record, not the code: the commits and PR discussions behind the target, and other sources when that trail is thin.
@@ -48,7 +48,7 @@ It cites what the authors wrote, marks its own inferences, and says what the rec
 ## Understand it properly with explain
 
 ```text
-$tstack explain how this change affects retries. Convince me it fixes the cause and not the symptom.
+$sstack explain how this change affects retries. Convince me it fixes the cause and not the symptom.
 ```
 
 `explain` runs `how` and `why`, then weaves what they find into one plain explanation.
@@ -57,7 +57,7 @@ $tstack explain how this change affects retries. Convince me it fixes the cause 
 It works on the agent's own choices too:
 
 ```text
-$tstack explain why you implemented it this way and not with a queue. What did you trade off, and why?
+$sstack explain why you implemented it this way and not with a queue. What did you trade off, and why?
 ```
 
 An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
@@ -68,7 +68,7 @@ To learn a topic over several sessions, with a workspace that keeps your lessons
 ## Draw it with chart
 
 ```text
-$tstack draw how an upload moves from the API to storage, as a data flow chart.
+$sstack draw how an upload moves from the API to storage, as a data flow chart.
 ```
 
 `chart` draws a Mermaid chart in which each box and arrow cites the file and line that make it true.
@@ -81,23 +81,23 @@ Ask for the charts in the repo, and `chart.mjs stale` later tells an agent which
 ## Rebuild your context with recall
 
 ```text
-$tstack recall the export work from last week.
+$sstack recall the export work from last week.
 ```
 
 `recall` reads your recent agent sessions and the shared record, such as issues and fixes, and hands back a short brief on where things stand.
 Your old sessions hold context that a fresh agent lacks, so load it first, then hand over the new input:
 
 ```text
-$tstack recall my work on the virtualized list from yesterday, then read this bug report.
+$sstack recall my work on the virtualized list from yesterday, then read this bug report.
 ```
 
 ## Learn from another project with a deep dive
 
 ```text
-$tstack deep dive on https://github.com/acme/widgets. Which of its features would improve this project? Ideas only, copy nothing.
+$sstack deep dive on https://github.com/acme/widgets. Which of its features would improve this project? Ideas only, copy nothing.
 ```
 
-The [Deep dive playbook](../../skills/tstack/playbooks/deep-dive.md) clones the other project into the task folder at a recorded commit, and changes neither project.
+The [Deep dive playbook](../../skills/sstack/playbooks/deep-dive.md) clones the other project into the task folder at a recorded commit, and changes neither project.
 Before anyone reads the code, it settles how much you may take: copy with a notice in your license file, adapt in your own words, or ideas only.
 Name the rule in your request, as "Ideas only, copy nothing" does, and the lead records your words instead of asking.
 Four or five read-only explorers each read one area, and the lead checks every claim their candidates rest on against both codebases.

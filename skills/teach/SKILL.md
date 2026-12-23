@@ -98,9 +98,9 @@ When a question needs judgment from practice, answer what you can, then point th
 Look for communities with a strong reputation.
 If the human has said they do not want to join one, `RESOURCES.md` records that, and you stop suggesting them.
 
-## In a tstack project
+## In an sstack project
 
-Teach writes its own files, so it runs in a session started in the workspace directory, outside any tstack task.
-Keep the workspace out of project checkouts and `.tstack/`: lessons and learning records are not project files.
-A lead or worker writes only its task's scope, and a coordinator writes only under `.tstack/`, so none of them runs teach.
+Teach writes its own files, so it runs in a session started in the workspace directory, outside any sstack task.
+Keep the workspace out of project checkouts and `.sstack/`: lessons and learning records are not project files.
+A lead or worker writes only its task's scope, and a coordinator writes only under `.sstack/`, so none of them runs teach.
 To learn a codebase, keep the workspace elsewhere and use `explain` for the code in front of you.

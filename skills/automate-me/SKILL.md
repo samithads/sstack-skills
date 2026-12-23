@@ -26,7 +26,7 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Locate the active workspace's transcripts before fanning out, where the History section of the tstack runtime reference says: [T3](../tstack/references/runtime-t3.md#history), [Herdr](../tstack/references/runtime-herdr.md#history) or [standalone](../tstack/references/runtime-standalone.md#history). Use only the active project's history. Reading every project's history crosses workspace boundaries and reads private chats from unrelated projects.
+Locate the active workspace's transcripts before fanning out, where the History section of the sstack runtime reference says: [T3](../sstack/references/runtime-t3.md#history), [Herdr](../sstack/references/runtime-herdr.md#history) or [standalone](../sstack/references/runtime-standalone.md#history). Use only the active project's history. Reading every project's history crosses workspace boundaries and reads private chats from unrelated projects.
 
 Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
 
@@ -39,7 +39,7 @@ Survey recent agent conversations within that scope for recurring patterns. Run 
 
 Cross-check across slices before elevating a signal. Patterns seen in 2+ slices are high-confidence. Lone signals are weak and usually get dropped.
 
-In a tstack task, a lead delegates each slice as a read-only worker on the `explorer` seat, with its result at `<task>/results/<name>.md`, as the tstack skill's [dispatch reference](../tstack/references/dispatch.md) says. A worker that runs this skill uses its own harness's subagents instead.
+In an sstack task, a lead delegates each slice as a read-only worker on the `explorer` seat, with its result at `<task>/results/<name>.md`, as the sstack skill's [dispatch reference](../sstack/references/dispatch.md) says. A worker that runs this skill uses its own harness's subagents instead.
 
 ### 2. Ask the user directly
 
@@ -62,7 +62,7 @@ Group the combined signals into sections. Common ones (use only what applies):
 - **Process**: git worktrees, commits, PRs, review/merge tooling.
 - **Skills**: skill-authoring habits, fix-the-skill-first, proposing new skills.
 
-The **tstack** skill shows the shape. Read it for granularity. Don't copy its content. The user's rules are not the same as tstack's.
+The **sstack** skill shows the shape. Read it for granularity. Don't copy its content. The user's rules are not the same as sstack's.
 
 ### 4. Draft the skill
 
@@ -98,7 +98,7 @@ A personal skill saved outside the project, such as under `~/.agents/skills/`, i
 
 ## Evaluation
 
-A `-mode` skill is subjective output. A test/iterate benchmark loop, such as the [eval playbook](../tstack/playbooks/eval.md)'s, isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
+A `-mode` skill is subjective output. A test/iterate benchmark loop, such as the [eval playbook](../sstack/playbooks/eval.md)'s, isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
 
 Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
 
