@@ -14,16 +14,18 @@ skills/sstack-setup/        project setup and the models file template
 skills/chart/               the chart skill, its themes, and chart.mjs (check, render, stale), which fetches its renderer into ~/.sstack/cache on first use
 skills/<name>/              every other skill; agents/openai.yaml, on each skill marked disable-model-invocation, keeps Codex from invoking it on its own
 docs/                       getting started, the guide, runtime guides, concepts and reference
+CREDITS.md                  the upstream sources, the same text as the README's Credits section
 LICENSE.md                  the MIT license and the third-party notices
 SECURITY.md                 what to report and how
 ```
 
 ## Rules
 
-- Never name the upstream projects this skill set came from, in any file, file name, branch or commit message.
-  Say "upstream" when you must refer to them.
-  `LICENSE.md` names them in its third-party notices, which their licenses require, so keep those as they are.
-  A skill adapted from a new source gets its notice there.
+- Name the upstream sources this skill set came from only in the Credits section of `README.md`, in `CREDITS.md` and in the third-party notices of `LICENSE.md`.
+  Never name them anywhere else: not in skills, docs, file names, branches or commit messages.
+  Say "upstream" when you must refer to them there.
+  Their licenses require the notices in `LICENSE.md`, so keep those as they are.
+  A skill adapted from a new source gets its notice there, and an entry with its source, author, license, URL and commit in both the README's Credits section and `CREDITS.md`, which hold the same text.
 - Scripts own facts and agents own judgment.
   A rule that can be checked exactly belongs in `sstack.mjs`, not in more skill text.
 - One owner per rule.
