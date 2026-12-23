@@ -117,6 +117,30 @@ License texts and third-party notices are in [LICENSE.md](LICENSE.md), kept exac
 - What: most playbooks and the `principle-*` skills in tstack-skills adapt this skill set.
   Its notice is in LICENSE.md under "Lauren Tan".
 
+### Cursor
+
+- Source: upstream review skills by Cursor; LICENSE.md records no URL.
+- License: MIT (Copyright (c) 2026 Cursor)
+- Imported commit: none recorded, because the text came in through tstack-skills.
+- What: thermo-nuclear-review, thermo-nuclear-code-quality-review and thermo-review adapt these skills.
+  Its notice is in LICENSE.md under "Cursor".
+
+### skills by Matt Pocock
+
+- Source: https://github.com/mattpocock/skills
+- License: MIT (Copyright (c) 2026 Matt Pocock)
+- Adapted commit: `c55ee46073ed923f86ce59a5eb3b6d895095d1b7`, through tstack-skills.
+- What: grilling, grill-with-docs, domain-modeling, codebase-design, writing-for-agents, teach, handoff, two-axis-review, to-spec and to-tickets adapt these skills.
+  Its notice is in LICENSE.md under "Matt Pocock".
+
+### tstack by Theo Browne
+
+- Source: Theo Browne's tstack repository, a different project from tstack-skills; LICENSE.md records no URL.
+- License: MIT (Copyright (c) 2026 Theo Browne)
+- Imported commit: none recorded, because the text came in through tstack-skills.
+- What: the modernize and takeover playbooks, the full send and full stop overrides, the test permission in the proof reference, the attribution on babysit's replies, and the required-check and retry logic in `sstack.mjs pr-state` adapt skills from it.
+  Its notice is in LICENSE.md under "Theo Browne".
+
 ### pm-skills by phuryn (planned, not yet imported)
 
 - Source: https://github.com/phuryn/pm-skills
