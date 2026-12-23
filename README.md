@@ -149,6 +149,14 @@ License texts and third-party notices are in [LICENSE.md](LICENSE.md), kept exac
 - Status: planned, not yet imported.
   Nothing from it is in this repo yet.
 
+### marketingskills by Corey Haines (planned, not yet imported)
+
+- Source: https://github.com/coreyhaines31/marketingskills
+- License: MIT (Copyright (c) 2025 Corey Haines)
+- Imported commit: none yet.
+- Status: planned, not yet imported.
+  Nothing from it is in this repo yet.
+
 ## License
 
 MIT, in [LICENSE.md](LICENSE.md), which also holds the notices for the third-party MIT text these skills adapt.
