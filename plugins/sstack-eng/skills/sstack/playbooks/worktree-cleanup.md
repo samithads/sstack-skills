@@ -8,7 +8,7 @@
    In sstack, removing any worktree needs the human's word on the confirmed set, and a worktree whose branch holds unlanded commits stays unless the human names it.
 5. Prune the confirmed set. Per path, `git worktree remove <path>`. If the dir survives on ignored build artifacts, `rm -rf` it, then `git worktree prune`. Branch refs survive, so no commits are lost. Confirm with `df -h /` and re-list.
    In sstack, add `--force` only for a path whose `scratch:N` files the human saw and confirmed, and stop at any other refusal, as the router's rule 3 says.
-   On Windows, first look for junctions with `find <path> -type l` in Git Bash, and take out with `rm <link>` each one that leads outside the worktree, because `git worktree remove` deletes the files a junction points to.
+   On Windows, first look for junctions with `find <path> -type l` in Git Bash, and take out with `rm <link>` each one that leads outside the worktree, because `git worktree remove` deletes the files a junction points to (measured on 2026-12-26 with Git 2.52.0.windows.1).
 6. Simulators and other reclaimers. Simulators are usually the next-biggest win. `xcrun simctl --set testing delete all` (XCTestDevices clones), `xcrun simctl delete unavailable`, and `xcrun simctl runtime list` then `runtime delete <id>` for old runtimes. More when needed: Xcode `DerivedData` and `iOS DeviceSupport`, package caches (pnpm, uv, brew, yarn). Clear only caches the user has not said to keep.
 
 This is the one playbook that deletes user state with no code review to catch a slip, so the gates above are the review.
