@@ -8,7 +8,8 @@ On 2026-12-26, on Orca 1.4.322 for Windows with Claude Code 2.1.357 and Codex 0.
 - a bug fix from intake to merge: launch-lead into a new workspace, three Claude workers, a final review by a Codex worker on `gpt-6.1-sol`, and the lead removing its own workspace;
 - workers' reports waking a lead in a chat, a candidate in its own worktree, stopping a worker, notify and its reply, and a chat in place of a worker stuck on Codex's hook review.
 
-The trial's copy of `sstack.mjs` had three edits, because the script refuses to run on Windows and `link-skills` refuses skill names over 48 characters and needs a link right Windows does not grant by default.
+The same day, with the same versions and an unedited `sstack.mjs` installed per project, a second bug fix ran on Windows from intake to merge.
+There a lead in the primary checkout ran launch-lead as written, with `--surface chat`, and the new lead merged on the human's word and removed its own workspace.
 Not yet run live: watch-pr, a handoff of a lead's own task, a Codex lead, a lead in a terminal woken by a report, a panel started in parallel, a worker's question, and macOS or Linux.
 
 `sstack.mjs` means `node <sstack skill directory>/scripts/sstack.mjs`.

@@ -188,6 +188,8 @@ The skills land in the project's `.agents/skills` and each harness's project fol
 `sstack-setup` excludes those paths through `.git/info/exclude`, so Git ignores them without a tracked change.
 
 A new worktree does not contain ignored files, so leads link the skills into each worktree they make with `sstack.mjs link-skills`.
+On Windows it copies them instead, because removing a worktree there can delete through a link into the real skills.
+So a Windows worktree keeps its version of the skills until `link-skills` runs on it again.
 On T3, setup asks you to add a project action that does this for every new worktree.
 
 ## Keep the cost in check

@@ -13,7 +13,7 @@
 //
 // Exit 0 on success, 1 on a refusal (the reason is on stderr), 2 on a usage error, 3 on anything unexpected.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -134,7 +134,7 @@ export function resolveCite(cite, root) {
 	if (!existsSync(full)) return `${cite} does not exist under ${root}`;
 	// Git tracks a link, not what it points to, so a citation through a link could change without stale seeing it.
 	const real = realpathSync(full);
-	if (real !== full) return outside(real, root) ? `${cite} is a link to a path outside ${root}` : `${cite} goes through a link: cite ${relative(root, real)} instead`;
+	if (real !== full) return outside(real, root) ? `${cite} is a link to a path outside ${root}` : `${cite} goes through a link: cite ${relative(root, real).replaceAll(sep, "/")} instead`;
 	if (start === undefined) return null;
 	if (statSync(full).isDirectory()) return `${cite} is a folder, so it takes no line number`;
 	const content = readFileSync(full, "utf8");
@@ -163,7 +163,9 @@ export async function loadPele() {
 		if (!existsSync(entry)) {
 			mkdirSync(PELE_CACHE, { recursive: true });
 			try {
-				execFileSync("npm", ["install", "--prefix", PELE_CACHE, "--no-audit", "--no-fund", "--ignore-scripts", "--loglevel=error", `pele@${PELE_VERSION}`], {
+				// On Windows npm is a .cmd file, which starts only through a shell, so the command holds no path that would need quoting.
+				execSync(`npm install --prefix . --no-audit --no-fund --ignore-scripts --loglevel=error pele@${PELE_VERSION}`, {
+					cwd: PELE_CACHE,
 					stdio: ["ignore", "ignore", "pipe"],
 				});
 			} catch (err) {

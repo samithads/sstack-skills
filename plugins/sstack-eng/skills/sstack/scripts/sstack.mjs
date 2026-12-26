@@ -20,13 +20,15 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILL_DIR = dirname(dirname(fileURLToPath(import.meta.url)));
 const ID = /^[a-z0-9][a-z0-9-]{0,47}$/;
+// A skill's folder name. Shipped names run past the task ID's 48 characters, which only task, lock and playbook names need.
+const SKILL_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const GRANTED = /^##\s+Answer\s*\n+\s*granted\b/im;
 const DELEGATED = new Set(["evidence/dispatch.md", "evidence/fix.md"]);
 // A step that delegates only on some paths, such as modernize's rework: held like a fix unless it has a skip: line.
@@ -48,7 +50,8 @@ const VERDICT = /^(DONE|BLOCKED|FAILED)\b/m;
 const HASHED_SUBJECT = /^Subject:[^\n`]*`([^`]+)`[^\n]*?\b([0-9a-f]{64})\b/im;
 const COMMITTED_SUBJECT = /^Subject:[^\n`]*`([^`]+)`[^\n]*?\b([0-9a-f]{7,40})\b/im;
 const REVIEW_HEAD = /^Head ([0-9a-f]{7,40}), round (\d+)\s*$/;
-const CHECKED_SPEC = /^(\/\S+) sha256 ([0-9a-f]{64})$/m;
+// check-plan.mjs prints an absolute path, which on Windows starts with a drive or a share and may hold spaces.
+const CHECKED_SPEC = /^(\/\S+|(?:[A-Za-z]:|\\)\\.+) sha256 ([0-9a-f]{64})$/m;
 // A proof that reuses an earlier run records the comparison as this command, and check --head runs it again against the head.
 const REUSED = /`git diff --quiet ([0-9a-f]{7,40}) \S+ -- ([^`]+)`/g;
 const LIST_ITEM = /^\s{0,3}(?:[-*+]|\d+[.)])\s+(.*\S)\s*$/;
@@ -86,8 +89,9 @@ function gitCommonDir(cwd) {
 	} catch {
 		throw new Refusal(`not inside a Git checkout: ${cwd}`);
 	}
-	if (!common.endsWith(`${sep}.git`)) throw new Refusal(`no primary checkout for Git dir ${common}`);
-	return common;
+	if (basename(common) !== ".git") throw new Refusal(`no primary checkout for Git dir ${common}`);
+	// Git prints forward slashes on every system, and resolve turns them into this system's own.
+	return resolve(common);
 }
 
 export function taskHome(cwd = process.cwd()) {
@@ -100,7 +104,7 @@ function projectSkills(primary) {
 	const lock = join(primary, "skills-lock.json");
 	if (!existsSync(lock)) throw new Refusal(`no per-project install: ${lock} is missing`);
 	const names = Object.keys(JSON.parse(readFileSync(lock, "utf8")).skills ?? {});
-	const bad = names.filter((n) => !ID.test(n));
+	const bad = names.filter((n) => !SKILL_NAME.test(n));
 	if (bad.length) throw new Refusal(`skills-lock.json names that are not skill names: ${bad.join(", ")}`);
 	return names;
 }
@@ -129,18 +133,48 @@ export function linkSkills(cwd, worktree) {
 	const target = resolve(worktree);
 	if (target === primary) throw new Refusal("link-skills takes a linked worktree, not the primary checkout");
 	if (!existsSync(target) || dirname(gitCommonDir(target)) !== primary) throw new Refusal(`not a worktree of ${primary}: ${target}`);
+	// git worktree remove on Windows deletes through a junction into the real skills, so there each worktree gets copies.
+	const copies = process.platform === "win32";
+	if (copies) exclude(primary, true);
 	let linked = 0;
+	const kept = [];
 	for (const name of projectSkills(primary)) {
 		for (const dir of SKILL_DIRS) {
 			const from = join(primary, dir, name);
 			const to = join(target, dir, name);
-			if (!existsSync(from) || existsSync(to) || isLink(to)) continue;
+			if (!existsSync(from)) continue;
+			if (existsSync(to) || isLink(to)) {
+				if (!copies) continue;
+				if (isLink(to) || !existsSync(join(to, COPIED))) {
+					kept.push(`${dir}/${name}`);
+					continue;
+				}
+			}
 			mkdirSync(join(target, dir), { recursive: true });
-			symlinkSync(from, to);
+			if (copies) copySkill(from, to);
+			else symlinkSync(from, to);
 			linked++;
 		}
 	}
+	if (copies) return `copied ${linked} skill folder${linked === 1 ? "" : "s"} into ${target}${kept.length ? `; left ${kept.length} that link-skills did not make: ${kept.join(", ")}` : ""}`;
 	return `linked ${linked} skill path${linked === 1 ? "" : "s"} into ${target}`;
+}
+
+// Marks a skill folder link-skills copied, so a later run refreshes that one and leaves every other folder alone.
+const COPIED = ".sstack-copy";
+
+// The marker is written first and never removed, so a copy that stopped halfway is still known and the next run finishes it.
+function copySkill(from, to) {
+	mkdirSync(to, { recursive: true });
+	writeFileSync(join(to, COPIED), `Copied from ${from} by sstack.mjs link-skills, which replaces this folder's content when it runs again.\n`);
+	for (const name of readdirSync(to)) if (name !== COPIED) rmSync(join(to, name), { recursive: true, force: true });
+	copyTree(from, to);
+}
+
+// Copies what a link points to, never the link, so nothing in the copy leads back to the real skills.
+function copyTree(from, to) {
+	mkdirSync(to, { recursive: true });
+	for (const name of readdirSync(from)) (statSync(join(from, name)).isDirectory() ? copyTree : copyFileSync)(join(from, name), join(to, name));
 }
 
 function isLink(path) {
@@ -155,7 +189,7 @@ function isLink(path) {
 export function prose(markdown) {
 	let fence;
 	return markdown
-		.split("\n")
+		.split(/\r?\n/)
 		.map((line) => {
 			// A fence closes only on a bare run of its own character at least as long; a backtick info string opens none.
 			const run = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
@@ -185,14 +219,20 @@ function hasVerifySkill(primary) {
 	return SKILL_DIRS.some((dir) => existsSync(join(primary, dir)) && readdirSync(join(primary, dir)).some((name) => name.startsWith("verify-")));
 }
 
+// A relative path that leads out of its base. Between two Windows drives, relative returns an absolute path.
+const leaves = (rel) => rel.startsWith("..") || isAbsolute(rel);
+
 function insideTask(taskDir, path) {
 	const full = resolve(taskDir, path);
 	const rel = relative(taskDir, full);
-	if (!rel || rel.startsWith("..") || rel.startsWith(sep)) throw new Refusal(`artifact path leaves the task directory: ${path}`);
-	if (existsSync(full) && relative(realpathSync(taskDir), realpathSync(full)).startsWith(".."))
+	if (!rel || leaves(rel)) throw new Refusal(`artifact path leaves the task directory: ${path}`);
+	if (existsSync(full) && leaves(relative(realpathSync(taskDir), realpathSync(full))))
 		throw new Refusal(`artifact ${path} is a link to outside the task directory: copy the file in instead`);
 	return full;
 }
+
+// A path to paste into a shell. Git Bash eats bare backslashes, and both it and PowerShell take a quoted path with forward slashes.
+const shellPath = (path) => (sep === "\\" ? `"${path.replaceAll(sep, "/")}"` : path);
 
 export function brief(home, id, opts) {
 	if (!ID.test(id)) throw new Usage(`task id must match ${ID}: ${id}`);
@@ -253,7 +293,7 @@ export function brief(home, id, opts) {
 				]
 			: []),
 		"The final report goes in `report.md` in the task directory.",
-		`\`node ${fileURLToPath(import.meta.url)} check ${id} --head <head SHA>\` must pass before you report done.`,
+		`\`node ${shellPath(fileURLToPath(import.meta.url))} check ${id} --head <head SHA>\` must pass before you report done.`,
 		...(learnings ? ["", "## Learnings from earlier tasks", "", learnings] : []),
 		"",
 	];
@@ -615,7 +655,8 @@ function staleGaps(taskDir, cwd, closed) {
 }
 
 // A committed document is stale when the checkout's copy, committed or not, differs from the one in the granted commit.
-function committedGaps(cwd, name, path, commit) {
+function committedGaps(cwd, name, written, commit) {
+	const path = written.replaceAll(sep, "/");
 	const git = (args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 	try {
 		git(["cat-file", "-e", `${commit}:${path}`]);

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
@@ -12,6 +12,9 @@ import { promisify } from "node:util";
 import { Refusal, backlog, brief, check, checkSeats, exclude, isTransient, linkSkills, loadModels, lock, main, orcaGaps, parseModels, parseSteps, preflight, prVerdict, refPath, seat, status, taskHome, unlock } from "./sstack.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const WINDOWS = process.platform === "win32";
+// Links path to a file. Most Windows accounts may not make a file link, so there path becomes a junction to the file's folder.
+const linkFile = (file, path) => symlinkSync(WINDOWS ? dirname(file) : file, path, "junction");
 const REPORT = "done\n\n## Remember\n\nnothing new\n\n## Follow-ups\n\nnone\n";
 const PLAYBOOK = `### Sample
 
@@ -43,7 +46,7 @@ test("parseSteps keeps step numbers and the artifacts under each", () => {
 test("taskHome resolves the primary checkout from a linked worktree", () => {
 	const { dir } = scratch();
 	execFileSync("git", ["-C", dir, "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "init"]);
-	const wt = join(dir, "..", `${dir.split("/").at(-1)}-wt`);
+	const wt = `${dir}-wt`;
 	execFileSync("git", ["-C", dir, "worktree", "add", "-q", wt]);
 	assert.equal(taskHome(wt), join(dir, ".sstack"));
 });
@@ -66,7 +69,7 @@ test("check refuses until every frozen artifact and the report exist", () => {
 	assert.throws(() => check(home, "../demo"), /task id must match/);
 	writeFileSync(join(dir, "outside.md"), "traced elsewhere\n");
 	rmSync(join(task, "evidence/grounding.md"));
-	symlinkSync(join(dir, "outside.md"), join(task, "evidence/grounding.md"));
+	linkFile(join(dir, "outside.md"), join(task, "evidence/grounding.md"));
 	assert.throws(() => check(home, "demo", 1), /is a link to outside the task directory/);
 });
 
@@ -202,23 +205,113 @@ test("exclude and link-skills keep a per-project install out of Git and inside w
 	assert.throws(() => exclude(dir, true), /no per-project install/);
 	for (const d of [".agents/skills/how", ".claude/skills", ".pi/skills"]) mkdirSync(join(dir, d), { recursive: true });
 	writeFileSync(join(dir, ".agents/skills/how/SKILL.md"), "x");
-	execFileSync("ln", ["-s", "../../.agents/skills/how", join(dir, ".claude/skills/how")]);
+	symlinkSync(join(dir, ".agents/skills/how"), join(dir, ".claude/skills/how"), "junction");
 	writeFileSync(join(dir, "skills-lock.json"), JSON.stringify({ version: 1, skills: { how: {} } }));
 	assert.match(exclude(dir, true), /\/\.sstack\/\n\/skills-lock\.json\n\/\.agents\/skills\/how/);
 	assert.match(exclude(dir, true), /nothing to add/);
 	assert.doesNotMatch(execFileSync("git", ["-C", dir, "status", "--porcelain"], { encoding: "utf8" }), /skills|\.sstack/);
-	const wt = join(dir, "..", `${dir.split("/").at(-1)}-links`);
+	const wt = `${dir}-links`;
 	execFileSync("git", ["-C", dir, "worktree", "add", "-q", wt]);
-	assert.equal(linkSkills(wt, wt), "linked 2 skill paths into " + wt);
+	const did = (n) => (WINDOWS ? `copied ${n} skill folder${n === 1 ? "" : "s"} into ${wt}` : `linked ${n} skill path${n === 1 ? "" : "s"} into ${wt}`);
+	assert.equal(linkSkills(wt, wt), did(2));
 	assert.equal(readFileSync(join(wt, ".claude/skills/how/SKILL.md"), "utf8"), "x");
-	assert.ok(lstatSync(join(wt, ".agents/skills/how")).isSymbolicLink());
+	assert.equal(lstatSync(join(wt, ".agents/skills/how")).isSymbolicLink(), !WINDOWS);
 	assert.equal(existsSync(join(wt, ".pi/skills/how")), false);
-	assert.equal(linkSkills(wt, wt), "linked 0 skill paths into " + wt);
+	assert.equal(linkSkills(wt, wt), did(WINDOWS ? 2 : 0), "a copy is refreshed, and a link needs nothing");
 	assert.throws(() => linkSkills(dir, dir), /not the primary checkout/);
 	assert.throws(() => linkSkills(wt, join(wt, "typo")), /not a worktree of/);
 	assert.equal(existsSync(join(wt, "typo")), false);
 	writeFileSync(join(dir, "skills-lock.json"), JSON.stringify({ skills: { "../../escape": {} } }));
 	assert.throws(() => linkSkills(wt, wt), /not skill names/);
+});
+
+test("link-skills takes a shipped skill's long name, and removing the worktree leaves the real skills alone", () => {
+	const { dir } = scratch();
+	const git = (...args) => execFileSync("git", ["-C", dir, "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@t", ...args], { encoding: "utf8" });
+	git("commit", "-q", "--allow-empty", "-m", "init");
+	const long = "principle-separate-before-serializing-shared-state";
+	const real = join(dir, ".agents/skills", long);
+	mkdirSync(join(real, "references"), { recursive: true });
+	writeFileSync(join(real, "SKILL.md"), "v1\n");
+	writeFileSync(join(real, "references", "more.md"), "more\n");
+	const shared = join(dir, ".agents/shared");
+	mkdirSync(shared);
+	writeFileSync(join(shared, "note.md"), "note\n");
+	symlinkSync(shared, join(real, "shared"), "junction");
+	mkdirSync(join(dir, ".claude/skills"), { recursive: true });
+	symlinkSync(real, join(dir, ".claude/skills", long), "junction");
+	writeFileSync(join(dir, "skills-lock.json"), JSON.stringify({ skills: { [long]: {} } }));
+	exclude(dir, true);
+	const wt = `${dir}-long`;
+	git("worktree", "add", "-q", wt);
+	assert.match(linkSkills(dir, wt), / 2 skill /);
+	for (const d of [".agents", ".claude"]) assert.equal(readFileSync(join(wt, d, "skills", long, "shared", "note.md"), "utf8"), "note\n");
+	assert.equal(execFileSync("git", ["-C", wt, "status", "--porcelain"], { encoding: "utf8" }), "");
+	git("worktree", "remove", wt);
+	assert.equal(existsSync(wt), false);
+	assert.equal(readFileSync(join(real, "SKILL.md"), "utf8"), "v1\n");
+	assert.equal(readFileSync(join(real, "references", "more.md"), "utf8"), "more\n");
+	assert.equal(readFileSync(join(shared, "note.md"), "utf8"), "note\n");
+});
+
+test("on Windows link-skills refreshes its own copies and never overwrites a folder it did not make", { skip: !WINDOWS && "link-skills copies on Windows only, and links elsewhere" }, () => {
+	const { dir } = scratch();
+	execFileSync("git", ["-C", dir, "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init"]);
+	for (const name of ["how", "mine", "linked"]) {
+		mkdirSync(join(dir, ".agents/skills", name), { recursive: true });
+		writeFileSync(join(dir, ".agents/skills", name, "SKILL.md"), "v1\n");
+	}
+	writeFileSync(join(dir, ".agents/skills/how/old.md"), "old\n");
+	writeFileSync(join(dir, "skills-lock.json"), JSON.stringify({ skills: { how: {}, mine: {}, linked: {} } }));
+	const wt = `${dir}-refresh`;
+	execFileSync("git", ["-C", dir, "worktree", "add", "-q", wt]);
+	mkdirSync(join(wt, ".agents/skills/mine"), { recursive: true });
+	writeFileSync(join(wt, ".agents/skills/mine/SKILL.md"), "my own\n");
+	symlinkSync(join(dir, ".agents/skills/linked"), join(wt, ".agents/skills/linked"), "junction");
+	const left = "; left 2 that link-skills did not make: .agents/skills/mine, .agents/skills/linked";
+	assert.equal(linkSkills(dir, wt), `copied 1 skill folder into ${wt}${left}`);
+	assert.equal(execFileSync("git", ["-C", wt, "status", "--porcelain"], { encoding: "utf8" }), "", "the copies are excluded without an exclude call first");
+	writeFileSync(join(dir, ".agents/skills/how/SKILL.md"), "v2\n");
+	rmSync(join(dir, ".agents/skills/how/old.md"));
+	assert.equal(readFileSync(join(wt, ".agents/skills/how/SKILL.md"), "utf8"), "v1\n", "a worktree keeps its version until the next run");
+	assert.equal(linkSkills(dir, wt), `copied 1 skill folder into ${wt}${left}`);
+	assert.equal(readFileSync(join(wt, ".agents/skills/how/SKILL.md"), "utf8"), "v2\n");
+	assert.equal(existsSync(join(wt, ".agents/skills/how/old.md")), false);
+	assert.equal(readFileSync(join(wt, ".agents/skills/mine/SKILL.md"), "utf8"), "my own\n");
+	assert.equal(readFileSync(join(dir, ".agents/skills/linked/SKILL.md"), "utf8"), "v1\n");
+});
+
+test("files saved with Windows line endings read the same", () => {
+	const crlf = (text) => text.replaceAll("\n", "\r\n");
+	assert.deepEqual(parseSteps(crlf(PLAYBOOK)), parseSteps(PLAYBOOK));
+	assert.deepEqual(parseSteps(crlf("```text\n1. An example.\n```\n1. Real.\n")), [{ n: 1, text: "Real.", artifacts: [] }], "a fenced example is still no step");
+});
+
+test("on Windows a drive path is absolute, a printed command survives both shells, and backslashes name the same file", { skip: !WINDOWS && "drive letters and backslash separators exist on Windows only" }, () => {
+	const { dir, home, playbooks } = scratch();
+	const git = (...args) => execFileSync("git", ["-C", dir, "-c", "commit.gpgsign=false", "-c", "user.name=t", "-c", "user.email=t@t", ...args], { encoding: "utf8" }).trim();
+	const away = `${dir[0] === "Z" ? "Y" : "Z"}:/away.md`;
+	writeFileSync(join(playbooks, "away.md"), `1. Leave.\n   Artifact: \`${away}\`\n`);
+	assert.throws(() => brief(home, "away", { playbook: "away", goal: "g", finish: "f", playbooksDir: playbooks }), /artifact path leaves the task directory/);
+	writeFileSync(join(playbooks, "plain.md"), "1. Ship it.\n");
+	const text = readFileSync(brief(home, "win", { playbook: "plain", goal: "g", finish: "f", playbooksDir: playbooks }), "utf8");
+	assert.ok(text.includes(`\`node "${join(HERE, "sstack.mjs").replaceAll("\\", "/")}" check win`), text);
+	const task = join(home, "tasks", "win");
+	writeFileSync(join(task, "report.md"), REPORT);
+	const spec = join(task, "my spec.md");
+	writeFileSync(spec, "s2\n");
+	writeFileSync(join(task, "evidence/check-plan.md"), `${spec} sha256 ${"0".repeat(64)}\r\n1 phase sections, 0 problems\r\n`);
+	assert.throws(() => check(home, "win"), /checked an older .*my spec\.md/, "a path with a space is read whole");
+	rmSync(join(task, "evidence/check-plan.md"));
+	mkdirSync(join(dir, "docs"));
+	writeFileSync(join(dir, "docs/spec.md"), "v1\n");
+	git("add", "docs");
+	git("commit", "-q", "-m", "spec");
+	mkdirSync(join(task, "decisions"));
+	writeFileSync(join(task, "decisions/spec.md"), `Subject: \`docs\\spec.md\` at ${git("rev-parse", "HEAD")}\n\n## Answer\n\ngranted\nyes\n`);
+	assert.equal(check(home, "win", undefined, undefined, dir), "ok win: 1 required file present");
+	writeFileSync(join(dir, "docs/spec.md"), "v2\n");
+	assert.throws(() => check(home, "win", undefined, undefined, dir), /changed after decisions\/spec\.md granted it/);
 });
 
 test("check keeps the playbook's artifacts even when task.json loses them", () => {
@@ -242,9 +335,9 @@ test("a model ID may contain @ when the last segment is not an effort", () => {
 
 test("the CLI runs when invoked through a symlink, as Claude's skills directory does", () => {
 	const { dir } = scratch();
-	const link = join(dir, "..", `${dir.split("/").at(-1)}-sstack.mjs`);
-	execFileSync("ln", ["-s", join(HERE, "sstack.mjs"), link]);
-	assert.equal(execFileSync("node", [link, "home"], { cwd: dir, encoding: "utf8" }).trim(), join(dir, ".sstack"));
+	const link = `${dir}-sstack`;
+	symlinkSync(dirname(HERE), link, "junction");
+	assert.equal(execFileSync("node", [join(link, "scripts", "sstack.mjs"), "home"], { cwd: dir, encoding: "utf8" }).trim(), join(dir, ".sstack"));
 });
 
 test("a gate artifact counts only with a granted answer", () => {
@@ -791,9 +884,9 @@ test("a gate denied and granted again under its next name counts, and a closed t
 	rmSync(join(task, "decisions/design-2.md"));
 	const outside = join(home, "..", "granted.md");
 	writeFileSync(outside, "## Answer\n\ngranted\nforged\n");
-	symlinkSync(outside, join(task, "decisions/design-2.md"));
+	linkFile(outside, join(task, "decisions/design-2.md"));
 	assert.throws(() => check(home, "rg", 1), /link to outside the task directory/, "a revision may not point outside the task");
-	rmSync(join(task, "decisions/design-2.md"));
+	rmSync(join(task, "decisions/design-2.md"), { recursive: true });
 	writeFileSync(join(task, "decisions/design-2.md"), "## Answer\n\ngranted\nyes, 2026-11-12\n");
 	writeFileSync(join(task, "decisions/design-3.md"), "## Answer\n\ndenied\nno, 2026-11-12\n");
 	assert.throws(() => check(home, "rg", 1), /granted answer/, "the latest answer decides");
@@ -813,9 +906,9 @@ test("a gate denied and granted again under its next name counts, and a closed t
 	const other = join(home, "tasks", "other-close.md");
 	writeFileSync(other, "## Answer\n\ngranted\nanother task's close\n");
 	rmSync(join(task, "decisions/close.md"));
-	symlinkSync(other, join(task, "decisions/close.md"));
+	linkFile(other, join(task, "decisions/close.md"));
 	assert.throws(() => check(home, "rg"), /link to outside the task directory/, "a close linked from elsewhere is refused");
-	rmSync(join(task, "decisions/close.md"));
+	rmSync(join(task, "decisions/close.md"), { recursive: true });
 	writeFileSync(join(task, "decisions/close.md"), "## Answer\n\ngranted\nclose it, 2026-11-12\n");
 	rmSync(join(task, "decisions/close.md"));
 	assert.throws(() => check(home, "rg"), /spec\.md changed after decisions\/spec\.md granted it/);
@@ -973,9 +1066,9 @@ test("a task's models file overrides the project's and the global one for that t
 	assert.throws(() => loadModels(home, globalDir, "t9"), /no task t9 at/);
 	assert.throws(() => loadModels(home, globalDir, "../t1"), /task id must match/);
 	writeFileSync(join(home, "tasks", "t1", "models.md"), "herdr args claude: --dangerously-skip-permissions\n");
-	assert.throws(() => loadModels(home, globalDir, "t1"), /tasks\/t1\/models\.md is allowed only in/);
+	assert.throws(() => loadModels(home, globalDir, "t1"), /tasks[\\/]t1[\\/]models\.md is allowed only in/);
 	writeFileSync(join(home, "tasks", "t1", "models.md"), "review claude/claude-opus-5-5\n");
-	assert.throws(() => loadModels(home, globalDir, "t1"), /tasks\/t1\/models\.md: models file line 1 is not "role: seats"/);
+	assert.throws(() => loadModels(home, globalDir, "t1"), /tasks[\\/]t1[\\/]models\.md: models file line 1 is not "role: seats"/);
 });
 
 test("a +fast seat sets T3's fast option, and check-seats checks it in both catalog shapes", () => {
@@ -1019,14 +1112,23 @@ test("preflight names each seat that will not resolve, a locked signing key and 
 	git("config", "user.email", "test@example.com");
 	git("config", "commit.gpgsign", "false");
 	git("commit", "-q", "--allow-empty", "-m", "init");
-	const bin = join(dir, "..", `${dir.split("/").at(-1)}-bin`);
+	const bin = `${dir}-bin`;
 	mkdirSync(bin);
 	const script = (name, body) => {
 		writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
 		return join(bin, name);
 	};
-	script("gh", "exit 0");
-	const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+	const env = { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` };
+	// Windows starts only a real program without a shell, so there gh.exe is Node, told to run the stand-in and exit before anything else.
+	if (WINDOWS) {
+		copyFileSync(execFileSync("node", ["-p", "process.execPath"], { encoding: "utf8" }).trim(), join(bin, "gh.exe"));
+		env.NODE_OPTIONS = `--require "${join(bin, "gh.cjs").replaceAll("\\", "/")}"`;
+	}
+	const gh = (code, stderr = "") =>
+		WINDOWS
+			? writeFileSync(join(bin, "gh.cjs"), `process.stderr.write(${JSON.stringify(stderr)});\nprocess.exit(${code});\n`)
+			: script("gh", `printf '%s' '${stderr}' >&2\nexit ${code}`);
+	gh(0);
 	const globalDir = withGlobal(home, TEMPLATE);
 	const run = (runtime, task) => preflight(home, runtime, task, { cwd: dir, env, globalDir });
 	assert.match(run("t3"), /^ok: \d+ roles resolve on t3; commits need no signature; gh is logged in$/);
@@ -1065,7 +1167,7 @@ test("preflight names each seat that will not resolve, a locked signing key and 
 	assert.match(preflight(home, "t3", undefined, { cwd: fresh, env, globalDir }), /; a signed commit works; /, "a repository with no commit can still prove its key");
 	git("config", "commit.gpgsign", "false");
 
-	script("gh", "echo 'You are not logged into any GitHub hosts. To log in, run: gh auth login' >&2\nexit 1");
+	gh(1, "You are not logged into any GitHub hosts. To log in, run: gh auth login\n");
 	assert.throws(() => run("t3"), /gh is not logged in \(You are not logged into any GitHub hosts\. To log in, run: gh auth login\): run gh auth login$/m);
 	brief(home, "local", { playbook: "sample", goal: "g", finish: "f", playbooksDir: playbooks });
 	assert.match(run("t3", "local"), /gh not needed for a local-only task$/);
@@ -1106,7 +1208,9 @@ test("lock is held by one task at a time, and a finished task must have released
 	};
 	assert.doesNotMatch(checkT2(), /holds lock/, "another task's draft is no lock");
 	rmSync(join(globalDir, "locks", "simulator.99.draft"));
-	assert.match(readFileSync(join(globalDir, "locks", "simulator"), "utf8"), new RegExp(`^task: t1\nhome: ${home}\nsince: \\d{4}-`));
+	const [task, where, since] = readFileSync(join(globalDir, "locks", "simulator"), "utf8").split("\n");
+	assert.deepEqual([task, where], ["task: t1", `home: ${home}`]);
+	assert.match(since, /^since: \d{4}-/);
 	assert.match(lock(home, "simulator", "t1", globalDir), /^simulator is already locked for task t1 since /);
 	assert.throws(() => lock(home, "simulator", "t2", globalDir), /simulator is locked by task t1 in .* since .*: notify that task's lead, and never ask the human to relay$/);
 	const other = scratch();
