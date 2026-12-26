@@ -20,7 +20,7 @@ A check it could not run is reported as inconclusive, and a confident report wit
 
 Match the check to the change:
 - a CLI change runs the real command;
-- a UI change walks the changed flow in the running app, and when it must match a reference pixel for pixel, the [Visual parity playbook](../../skills/sstack/playbooks/visual-parity.md) diffs screenshots against a frozen baseline instead of judging by eye;
+- a UI change walks the changed flow in the running app, and when it must match a reference pixel for pixel, the [Visual parity playbook](../../plugins/sstack-eng/skills/sstack/playbooks/visual-parity.md) diffs screenshots against a frozen baseline instead of judging by eye;
 - a UI change built from a design, such as a Figma link or a design file you name in the request, gets a scenario matrix written before any test, and each row shows the design and the built screen side by side;
 - a parser or migration replays a saved input;
 - a performance change compares before and after measurements;
@@ -32,7 +32,7 @@ It copies the few artifacts it cites into `evidence/proof/` and shows you the ta
 `sstack.mjs check` refuses a proof that cites no evidence file, so a confident sentence alone cannot pass.
 With PR delivery, the PR shows each changed screen before and after.
 To keep each repair round short, the lead runs the checks most likely to fail first, reuses a claim whose inputs have not changed since it passed, and deletes old run output that nothing cites.
-The rules live in [references/proof.md](../../skills/sstack/references/proof.md).
+The rules live in [references/proof.md](../../plugins/sstack-eng/skills/sstack/references/proof.md).
 If the fix already merged, ask for the same check again on the default branch.
 An artifact beats a plausible explanation, because you can challenge it without replaying the run.
 
@@ -46,7 +46,7 @@ Before you report or act on a number, ask for the check:
 $sstack use benchmark-checklist to vet the export speedup before it goes in the PR.
 ```
 
-[benchmark-checklist](../../skills/benchmark-checklist/SKILL.md) asks seven questions, and wants evidence from a run for each:
+[benchmark-checklist](../../plugins/sstack-eng/skills/benchmark-checklist/SKILL.md) asks seven questions, and wants evidence from a run for each:
 
 1. What limits the number, and why isn't it double?
 2. Did every side run tuned the way production runs?
@@ -148,7 +148,7 @@ To stop being asked, give the lead a standing grant, such as "merge PRs once the
 The lead writes it to `.sstack/grants.md` in your words, checks its conditions on the exact commit before each merge, and quotes it whenever it uses it.
 Delete the file, or tell the lead, to withdraw it.
 
-To step away from one task, say "full stop" or "full send" in your request, as the [router's Autonomy section](../../skills/sstack/SKILL.md#autonomy) defines.
+To step away from one task, say "full stop" or "full send" in your request, as the [router's Autonomy section](../../plugins/sstack-eng/skills/sstack/SKILL.md#autonomy) defines.
 "Full stop" has the lead deliver a PR and babysit it to merge-ready without you, using whichever test method its proof needs, even one your project says to ask about first.
 "Full send" does the same and merges the PR once `check` passes and `pr-state` prints `READY`, because the lead records it as a grant for that one PR.
 

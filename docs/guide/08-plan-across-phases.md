@@ -29,7 +29,7 @@ $sstack grill me on this plan before anyone builds. The plan: move the notes API
 A lead grills you in its own thread, because it is the agent you talk to.
 A lead that an autopilot's coordinator launched opens a `question` decision instead, and the coordinator asks you.
 A worker puts its open questions in its result file.
-[decisions.md](../../skills/sstack/references/decisions.md) says what goes to you.
+[decisions.md](../../plugins/sstack-eng/skills/sstack/references/decisions.md) says what goes to you.
 
 `domain-modeling` and `codebase-design` give the grill and the design a shared vocabulary, and `handoff` and `two-axis-review` serve the lead's own steps.
 `handoff` writes the file a fresh session starts from, and `two-axis-review` reviews a frozen diff or document on standards and on spec.

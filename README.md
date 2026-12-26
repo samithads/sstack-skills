@@ -54,6 +54,7 @@ npx skills add samithads/sstack-skills -g -a claude-code codex cursor opencode p
 ```
 
 Leave out `-a ... -y` to pick harnesses from a list.
+[Install](#install) has the plugin marketplaces and Claude Desktop.
 
 **2. Set up a project.**
 Start your agent in a Git repository with at least one commit, and run the setup skill once:
@@ -69,6 +70,60 @@ Start your agent in a Git repository with at least one commit, and run the setup
 The lead tells you which playbook it chose and where to continue.
 
 [Getting started](docs/getting-started.md) walks through a first task end to end in about 15 minutes.
+
+## Install
+
+The skills come in four plugins, in a marketplace named `sstack`:
+
+| Plugin | Holds |
+| --- | --- |
+| `sstack-eng` | The sstack workflow and every engineering skill |
+| `sstack-pm` | Product management skills; empty for now |
+| `sstack-work` | Everyday work skills; empty for now |
+| `sstack-marketing` | Marketing skills; empty for now |
+
+Pick one way to install per harness, because two installs list every skill twice.
+`sstack-setup` recognizes only the `npx skills` install for now, and stops when it finds a plugin alone.
+To run `/sstack` tasks, use `npx skills`; the plugins suit using the other skills on their own.
+
+### T3 Code, Orca and any other harness
+
+```sh
+npx skills add samithads/sstack-skills -g -a claude-code codex cursor opencode pi -y
+```
+
+### Claude Code
+
+```text
+/plugin marketplace add samithads/sstack-skills
+/plugin install sstack-eng@sstack
+```
+
+Plugin skills carry the plugin's name, such as `/sstack-eng:how`.
+
+### Cursor
+
+On a team plan, open **Dashboard → Plugins**, choose **Add Marketplace** under Team Marketplaces, and import `https://github.com/samithads/sstack-skills` from its repository.
+Then install `sstack-eng` from that marketplace in Cursor.
+Without a team marketplace, use `npx skills`.
+
+### Codex
+
+```sh
+codex plugin marketplace add samithads/sstack-skills
+codex plugin add sstack-eng@sstack
+```
+
+### Claude Desktop
+
+Build the zips from a clone of this repository:
+
+```sh
+node scripts/pack-desktop.mjs
+```
+
+In Claude Desktop, open the **Plugins** page, choose **Add → Upload plugin**, and pick `dist/sstack-eng.zip`.
+**Add → Add marketplace** with `samithads/sstack-skills` works from the repository instead, without a zip.
 
 ## Documentation
 
@@ -92,7 +147,7 @@ Not sure which skill or playbook fits? Ask `/sstack-help`, `$sstack-help` in Cod
 ## Contributing
 
 [AGENTS.md](AGENTS.md) has the repository's layout, rules and checks.
-Run the script tests with `node --test skills/*/scripts/*.test.mjs`.
+Run the script tests with `node --test plugins/*/skills/*/scripts/*.test.mjs`.
 Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 
 ## Credits

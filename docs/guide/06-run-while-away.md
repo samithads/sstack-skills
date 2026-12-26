@@ -24,7 +24,7 @@ Two tasks on one machine can need the same simulator, port or local database.
 A lead takes a lock on it first, and when another task holds it, the two leads settle it between them without asking you to relay, except on the standalone runtime, where you pass on the note the waiting lead writes.
 
 To stop a run on purpose, tell the lead to pause.
-The [Pause safely playbook](../../skills/sstack/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note.
+The [Pause safely playbook](../../plugins/sstack-eng/skills/sstack/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note.
 A fresh lead picks the work up from that note through the Session pickup playbook.
 Saying "keep going", or that you are away, never triggers a pause.
 
@@ -39,7 +39,7 @@ On T3 the lead also arms a heartbeat, a scheduled wake that keeps it checking on
 When you write again, the lead's reply opens with every decision it took while you were away, and the grant ends.
 Overrule any of them in your reply.
 `sstack.mjs check` refuses a gate the lead answered under the grant, and, once the grant has ended, a taken question that the grant file does not list.
-[decisions.md](../../skills/sstack/references/decisions.md#while-the-human-is-away) owns the exact rules.
+[decisions.md](../../plugins/sstack-eng/skills/sstack/references/decisions.md#while-the-human-is-away) owns the exact rules.
 
 ## A loop toward a checkable target
 

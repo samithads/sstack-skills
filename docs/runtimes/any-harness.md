@@ -2,7 +2,7 @@
 
 This guide shows how sstack runs in an agent harness without T3 Code or Herdr, such as Claude Code, Codex, Cursor, OpenCode or Pi on their own.
 sstack calls this the standalone runtime.
-[runtime-standalone.md](../../skills/sstack/references/runtime-standalone.md) owns the exact steps the agents follow.
+[runtime-standalone.md](../../plugins/sstack-eng/skills/sstack/references/runtime-standalone.md) owns the exact steps the agents follow.
 
 ## What you keep and what you lose
 

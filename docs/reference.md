@@ -1,7 +1,7 @@
 # Reference
 
 Facts about sstack-skills, for lookup.
-The router, [skills/sstack/SKILL.md](../skills/sstack/SKILL.md), owns how agents use them.
+The router, [plugins/sstack-eng/skills/sstack/SKILL.md](../plugins/sstack-eng/skills/sstack/SKILL.md), owns how agents use them.
 
 ## Invocations
 
@@ -22,6 +22,8 @@ Their first message is an `sstack launch` block naming their role, and they read
 | --- | --- | --- | --- |
 | Global (default) | `npx skills add samithads/sstack-skills -g -a <agents> -y`, such as `-a claude-code codex cursor opencode pi` | `~/.agents/skills`, linked from each harness's own folder, such as `~/.claude/skills` and `~/.pi/agent/skills` | Every worktree sees them. |
 | Per project | the same, without `-g`, run in the project | `.agents/skills`, `.claude/skills`, `.pi/skills`, and `skills-lock.json` | `sstack.mjs link-skills` links them into each new worktree. |
+
+The README's [Install](../README.md#install) section covers the plugin marketplaces and Claude Desktop.
 
 Installs are copies.
 Rerun the command after the source changes.
@@ -131,7 +133,7 @@ Each line is `<role>[, <role>...]: <seat>[, <seat>...]`.
 
 ## Verbs
 
-[dispatch.md](../skills/sstack/references/dispatch.md) owns the verbs, and each runtime reference owns their calls.
+[dispatch.md](../plugins/sstack-eng/skills/sstack/references/dispatch.md) owns the verbs, and each runtime reference owns their calls.
 
 | Verb | Who | Does |
 | --- | --- | --- |
@@ -146,7 +148,7 @@ Each line is `<role>[, <role>...]: <seat>[, <seat>...]`.
 
 ## Playbooks
 
-The lead picks one per task from the [router's intake table](../skills/sstack/SKILL.md#playbooks).
+The lead picks one per task from the [router's intake table](../plugins/sstack-eng/skills/sstack/SKILL.md#playbooks).
 
 | Status | Playbooks |
 | --- | --- |

@@ -1,11 +1,18 @@
 # Working on sstack-skills
 
-This repository is the sstack workflow as agent skills: a router, playbooks, engineering skills, principles, and scripts with nothing to install by hand.
+This repository is a marketplace of four plugins, and `sstack-eng` holds the sstack workflow as agent skills: a router, playbooks, engineering skills, principles, and scripts with nothing to install by hand.
 Read [README.md](README.md) to install and use it, and [docs/concepts.md](docs/concepts.md) for why it is built this way.
 
 ## Layout
 
 ```text
+.claude-plugin/marketplace.json     the marketplace for Claude Code and Claude Desktop
+.cursor-plugin/marketplace.json     the marketplace for Cursor
+.agents/plugins/marketplace.json    the marketplace for Codex
+plugins/<plugin>/           sstack-eng, sstack-pm, sstack-work and sstack-marketing, each with a .claude-plugin, .cursor-plugin and .codex-plugin plugin.json and a skills/ folder
+scripts/pack-desktop.mjs    builds dist/<plugin>.zip from HEAD for upload to Claude Desktop
+
+In plugins/sstack-eng/:
 skills/sstack/              the router: roles, rules, intake table, principles index
   playbooks/                one file per kind of work
   references/               dispatch rules, the coordinator, the T3, Herdr and standalone runtimes, the worker preamble
@@ -39,7 +46,10 @@ SECURITY.md                 what to report and how
 
 ## Checks
 
-- `node --test skills/*/scripts/*.test.mjs` must pass, and so must `bun test ./skills/`.
+- `node --test plugins/*/skills/*/scripts/*.test.mjs` must pass, and so must `bun test ./plugins/`.
+- After editing a manifest, run `claude plugin validate .` and `claude plugin validate plugins/<plugin>`.
+  A plugin's name and description are repeated across its three manifests and the marketplaces, so change them together.
+  The manifests set no `version`, so Claude Code treats each new commit as an update.
 - After editing a skill, install it from this checkout to try it: `npx skills add "$PWD" -g -a <your agents> -y`.
   This replaces your global copies, so drop `-g` and run it inside a test project to keep them.
 - A claim that something works on a runtime names the date and version it was measured on, in that runtime's reference, not only in a commit message.

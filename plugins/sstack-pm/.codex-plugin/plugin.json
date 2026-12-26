@@ -1,0 +1,12 @@
+{
+  "name": "sstack-pm",
+  "description": "Product management skills. No skills yet.",
+  "author": {
+    "name": "samithads"
+  },
+  "homepage": "https://github.com/samithads/sstack-skills",
+  "repository": "https://github.com/samithads/sstack-skills",
+  "license": "MIT",
+  "keywords": ["product-management"],
+  "skills": "./skills/"
+}
