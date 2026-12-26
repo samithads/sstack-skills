@@ -57,6 +57,16 @@ gh pr list --author "@me" --state all --limit 1000 \
 # folder per checkout; Codex records the checkout as the session's cwd.
 # ponytail: Grok sessions are not scanned; add them if a Grok chat is ever the only one.
 last_chat_ts() {
+	case "$1" in
+	# Git for Windows prints C:/a/b. There Claude Code names the folder C--a-b, with - for a space too, and Codex records C:\\a\\b.
+	[A-Za-z]:/*)
+		{
+			ls -t "$HOME/.claude/projects/$(printf '%s' "$1" | sed 's#[^A-Za-z0-9]#-#g')"/*.jsonl 2>/dev/null | head -1
+			[ -d "$HOME/.codex/sessions" ] &&
+				find "$HOME/.codex/sessions" -name '*.jsonl' -mtime -30 -exec grep -lF "\"cwd\":\"$(printf '%s' "$1" | sed 's#/#\\\\#g')\"" {} + 2>/dev/null
+		} | while read -r f; do stat -c %Y "$f" 2>/dev/null; done | sort -rn | head -1
+		return ;;
+	esac
 	{
 		ls -t "$HOME/.claude/projects/$(printf '%s' "$1" | sed 's#[/.]#-#g')"/*.jsonl 2>/dev/null | head -1
 		ls -t "$HOME/.pi/agent/sessions/--$(printf '%s' "${1#/}" | sed 's#/#-#g')--"/*.jsonl 2>/dev/null | head -1

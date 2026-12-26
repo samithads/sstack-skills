@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { Refusal, check, loadPele, parseChart, render, stale, styled } from "./chart.mjs";
@@ -17,6 +17,10 @@ class PeleError extends Error {
 		this.line = line;
 	}
 }
+
+// Links path to a file. Most Windows accounts may not make a file link, so there path becomes a junction to the file's folder.
+const WINDOWS = process.platform === "win32";
+const linkFile = (file, path) => symlinkSync(WINDOWS ? dirname(file) : file, path, "junction");
 
 const SCRIPT = fileURLToPath(new URL("./chart.mjs", import.meta.url));
 
@@ -229,11 +233,11 @@ flowchart LR
 
 test("resolveCite refuses a citation through a link, a line in an empty file, and allows a folder named ..x", () => {
 	const dir = scratch();
-	symlinkSync("/etc/hosts", join(dir, "src", "out.ts"));
-	symlinkSync("api.ts", join(dir, "src", "link.ts"));
+	linkFile(WINDOWS ? process.execPath : "/etc/hosts", join(dir, "src", "out.ts"));
+	linkFile(join(dir, "src", "api.ts"), join(dir, "src", "link.ts"));
 	mkdirSync(join(dir, "lib"));
 	writeFileSync(join(dir, "lib", "real.ts"), "one\n");
-	symlinkSync("../lib", join(dir, "src", "alias"));
+	symlinkSync(join(dir, "lib"), join(dir, "src", "alias"), "junction");
 	writeFileSync(join(dir, "src", "empty.ts"), "");
 	mkdirSync(join(dir, "..x"));
 	writeFileSync(join(dir, "..x", "a.ts"), "one\n");
@@ -242,7 +246,7 @@ test("resolveCite refuses a citation through a link, a line in an empty file, an
 		() => check([file], dir, fakePele),
 		(err) =>
 			/src\/out\.ts is a link to a path outside/.test(err.message) &&
-			/src\/link\.ts:1 goes through a link: cite src\/api\.ts instead/.test(err.message) &&
+			(WINDOWS ? /src\/link\.ts:1 goes through a link: cite src instead/ : /src\/link\.ts:1 goes through a link: cite src\/api\.ts instead/).test(err.message) &&
 			/src\/alias\/real\.ts goes through a link: cite lib\/real\.ts instead/.test(err.message) &&
 			/src\/empty\.ts:1 is past the end of src\/empty\.ts, which has 0 lines/.test(err.message) &&
 			!/\.\.x/.test(err.message),
@@ -326,7 +330,7 @@ test("stale counts an untracked file in a cited folder, refuses a moving synced 
 	assert.match(stale([folder], dir), /fresh/);
 	writeFileSync(join(dir, "src", "new.ts"), "x\n");
 	assert.throws(() => stale([folder], dir), /stale .*folder\.mmd[\s\S]*src\/new\.ts/);
-	symlinkSync("api.ts", join(dir, "src", "link.ts"));
+	linkFile(join(dir, "src", "api.ts"), join(dir, "src", "link.ts"));
 	assert.throws(() => stale([chart(dir, "link.mmd", `%% synced: ${sha}\n%% chart: code\nflowchart LR\n  %% src: src/link.ts\n  A --> B\n`)], dir), /cites paths through a link.*src\/link\.ts/);
 	assert.throws(() => stale([chart(dir, "head.mmd", `%% synced: HEAD\n${CODE}`)], dir), /names HEAD, which moves/);
 	assert.throws(() => stale([chart(dir, "away.mmd", `%% synced: ${sha}\n%% chart: code\nflowchart LR\n  %% src: ../x.ts\n  A --> B\n`)], dir), /cites paths outside .*\.\.\/x\.ts/);
