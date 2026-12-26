@@ -16,14 +16,19 @@ A **coordinator** runs only the autopilot programs: it starts one lead per queue
 
 Find your role before anything else.
 
-- Your first message has an `sstack launch` block with `role: worker`: follow [Worker](#worker).
+- Your first message has an `sstack launch` block, or names a `launch.md` that holds one, with `role: worker`: follow [Worker](#worker).
 - It has `role: lead`: your intake is done, so follow [Lead](#lead).
 - Anything else: start at [Intake](#intake).
 
 Then find your runtime and read its reference in full:
 - you run in a T3 Code thread, which `t3_thread_list` shows by returning a `currentThreadId`: [references/runtime-t3.md](references/runtime-t3.md);
 - `HERDR_ENV=1`: [references/runtime-herdr.md](references/runtime-herdr.md);
-- neither: [references/runtime-standalone.md](references/runtime-standalone.md), where workers run as your harness's own subagents and the human does the steps T3 and Herdr automate.
+- `ORCA_AGENT_SESSION_ID` (in an Orca chat) or `ORCA_TERMINAL_HANDLE` (in an Orca terminal) is not empty, and `orca orchestration run-current --json` prints `"ok":true`: [references/runtime-orca.md](references/runtime-orca.md);
+- none of these: [references/runtime-standalone.md](references/runtime-standalone.md), where workers run as your harness's own subagents and the human does the steps the other runtimes automate.
+
+Take the first that holds, because a T3 thread or a Herdr pane started from an Orca terminal inherits Orca's variables.
+Test whether a variable is empty without printing its value.
+When an Orca variable is set but that command fails, tell the human what it printed, and that this task runs on the standalone runtime with every worker on your own model.
 
 Read [references/dispatch.md](references/dispatch.md) before you launch a lead, delegate a worker, or run a skill that spawns subagents.
 A skill named in bold, such as **how** or **principle-model-the-domain**, is `../<name>/SKILL.md` beside this skill.
@@ -95,7 +100,7 @@ These hold for every role, whatever a playbook says.
 8. Check your checkout.
    A scout runs in any checkout.
    A ship task runs in its own worktree, so when `git rev-parse --git-dir` and `git rev-parse --git-common-dir` print the same path, you are in the primary checkout.
-   Then move the task out of the primary checkout as the runtime reference says: on T3 this thread moves into the task's worktree, on Herdr a new lead starts there, and on any other harness the human starts a new session there.
+   Then move the task out of the primary checkout as the runtime reference says: on T3 this thread moves into the task's worktree, on Herdr and Orca a new lead starts there, and on the standalone runtime the human starts a new session there.
 9. Tell the human, in your own words, their goal, the problem it solves, and for a ship task the smallest change you expect to meet it.
    Do not wait for confirmation, but if the evidence rules out the change the human asked for, show it and stop.
    Then say in one line which playbook runs the task, its finish, and its delivery, and follow [Lead](#lead).

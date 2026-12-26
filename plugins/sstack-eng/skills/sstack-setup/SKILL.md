@@ -37,7 +37,7 @@ After the source changes, the human reruns the same command.
    - command: `node "$T3CODE_PROJECT_ROOT/.agents/skills/sstack/scripts/sstack.mjs" link-skills "$T3CODE_WORKTREE_PATH"`
    - turn on **Run on worktree create**, and wait for it before the agent starts.
 
-   On Herdr, launch-lead links each new worktree itself.
+   On Herdr and Orca, launch-lead links each new worktree itself.
 4. On T3, read `storageCleanup.worktreeOnMerge` in `~/.t3/userdata/settings.json`.
    If it is not `true`, tell the human that each merged task's worktree stays on disk until they remove it, and suggest turning on worktree removal on merge in T3's storage settings.
 
@@ -61,12 +61,18 @@ The second confirms that a seat's model exists and which effort values it allows
 A CLI cannot list its models here, so confirm each distinct harness and model pair with one short headless call when the human agrees.
 A model the human will not confirm stays out of the file.
 
+**On Orca**, where the router's [Start](../sstack/SKILL.md#start) check holds, run `orca agent installed --json` for the agents this machine has, and `orca agent models --agent <agent> --json` for the models and efforts Orca lists for each one the human wants to use.
+The `--agent` ID is the seat's harness name.
+A listed model can still be refused when it runs, such as one that needs credits the account does not have.
+So when the human agrees, confirm each distinct harness and model pair with one short headless call, such as `claude -p --model <model> "Reply with only: ok"` or `codex exec -s read-only -m <model> "Reply with only: ok"`.
+A model that is not listed, that failed its call, or that the human will not confirm stays out of the file.
+
 **On any other harness**, the [standalone runtime](../sstack/references/runtime-standalone.md) runs every worker on your own model, so a seat only sets how many workers a panel gets.
 Nothing here can confirm a model, so write no model names.
 If a models file exists, keep it, run `sstack.mjs seat "<role>" --runtime standalone` for each role in the template below, and add each role it reports missing as its template line with every seat replaced by `inherit`.
 Otherwise write the template to `~/.sstack/models.md` with every seat replaced by `inherit`, keeping each panel's number of seats, and without the `t3 instances` line.
 Skip steps 4 and 5.
-Tell the human to run sstack-setup again on T3 Code or Herdr before using sstack there, so it can confirm real seats.
+Tell the human to run sstack-setup again on T3 Code, Herdr or Orca before using sstack there, so it can confirm real seats.
 
 ## 4. Choose the budget
 
@@ -82,6 +88,9 @@ When a model does not allow that value, use the highest value it allows at or be
 ## 5. Confirm the roles
 
 Start from the existing models file, or the template below.
+When every seat in the existing file is `inherit`, setup on the standalone runtime wrote it, and keeping it runs every worker and every review on the lead's own model.
+On T3, Herdr or Orca, say so and offer to replace those lines with the template's seats you confirmed.
+Keep them only when the human chooses to.
 In an existing file, drop the retired roles: `hardest tasks`, `how explainer`, `why investigators`, `why synthesizer`, `architect runners`, and the four `reflect` roles.
 Rename `how explorer` to `explorer`, and lower any effort above `xhigh` to `xhigh`.
 Replace every seat on a harness or model you could not confirm with the human's choice.
@@ -116,11 +125,12 @@ t3 instances: claude=claudeAgent/effort/fastMode, codex=codex/reasoningEffort/se
 
 Write `~/.sstack/models.md` by default, replacing the whole file so a rerun gives the same result.
 Write `<home>/models.md` only when the human wants this project to differ, and put only the differing lines in it.
-Then run `sstack.mjs seat lead --runtime t3`, `--runtime herdr` or `--runtime standalone`, for the runtime in use, and confirm it prints a seat.
+Then run `sstack.mjs seat lead --runtime t3`, `--runtime herdr`, `--runtime orca` or `--runtime standalone`, for the runtime in use, and confirm it prints a seat.
 On T3, also run `sstack.mjs check-seats <file>` on the saved `orchestrator_capabilities` result, and fix every line it names.
 Settle an `incomplete catalog` as [runtime-t3.md](../sstack/references/runtime-t3.md#facts-to-rely-on) says.
 It names a provider T3 cannot run with T3's own reason, such as a CLI that is not logged in, and a panel role whose seats share one model family.
 It checks the global and the project file together, so run it again whenever either file changes, including a project file written by hand.
+On Orca, also run `sstack.mjs seat review --runtime orca --cross <your model ID>`, and when it refuses, tell the human that no `review` seat is outside your model's family, so their changes get no review from a second one.
 Last, run `sstack.mjs preflight --runtime <runtime>` and tell the human each line it prints.
 Each names something only the human can fix, such as a locked signing key or a gh login.
 

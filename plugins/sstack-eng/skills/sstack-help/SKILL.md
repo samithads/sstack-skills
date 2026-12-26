@@ -141,7 +141,7 @@ For prompts to copy and the mistakes the first runs made, point to [09-recipes-a
 | Any other harness | `Read ~/.agents/skills/sstack-setup/SKILL.md and follow it.` | `Read ~/.agents/skills/sstack/SKILL.md and follow it.` | `Read ~/.agents/skills/sstack-help/SKILL.md and follow it.` |
 
 Open one thread, pane or session per task, and start it with the router's invocation and the task.
-On T3, open the thread in New worktree mode.
+On T3, open the thread in New worktree mode, and on Orca, open a new workspace.
 A launched lead or worker needs no invocation: its first message names its role, and it reads the router by its path.
 
 ## Reply
