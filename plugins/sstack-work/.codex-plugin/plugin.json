@@ -1,0 +1,12 @@
+{
+  "name": "sstack-work",
+  "description": "Everyday work skills. No skills yet.",
+  "author": {
+    "name": "samithads"
+  },
+  "homepage": "https://github.com/samithads/sstack-skills",
+  "repository": "https://github.com/samithads/sstack-skills",
+  "license": "MIT",
+  "keywords": ["productivity"],
+  "skills": "./skills/"
+}

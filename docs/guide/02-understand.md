@@ -21,7 +21,7 @@ When the cause is unclear, ask for findings, not a fix:
 $sstack investigate why background jobs time out every few hours. Give me what we know, what data you used, and your best hypotheses. Don't change any code yet.
 ```
 
-"Don't change any code yet" routes this to the [Investigation playbook](../../skills/sstack/playbooks/investigation.md).
+"Don't change any code yet" routes this to the [Investigation playbook](../../plugins/sstack-eng/skills/sstack/playbooks/investigation.md).
 It traces the code, adds `why` for questions about motivation, and returns a cited explanation.
 For a choice between options, it returns a recommendation with a trade-offs table.
 Asking "what data you used" makes the agent separate its evidence from its guesses.
@@ -97,7 +97,7 @@ $sstack recall my work on the virtualized list from yesterday, then read this bu
 $sstack deep dive on https://github.com/acme/widgets. Which of its features would improve this project? Ideas only, copy nothing.
 ```
 
-The [Deep dive playbook](../../skills/sstack/playbooks/deep-dive.md) clones the other project into the task folder at a recorded commit, and changes neither project.
+The [Deep dive playbook](../../plugins/sstack-eng/skills/sstack/playbooks/deep-dive.md) clones the other project into the task folder at a recorded commit, and changes neither project.
 Before anyone reads the code, it settles how much you may take: copy with a notice in your license file, adapt in your own words, or ideas only.
 Name the rule in your request, as "Ideas only, copy nothing" does, and the lead records your words instead of asking.
 Four or five read-only explorers each read one area, and the lead checks every claim their candidates rest on against both codebases.
@@ -119,7 +119,7 @@ It links to a project, paper or system that uses the term that way, after checki
 It also borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, and says where each analogy breaks.
 Then it rewrites your description with the new words.
 Send the rewrite, or run `/sharpen` on it.
-The [reframe](../../skills/reframe/SKILL.md) skill runs only when you type it.
+The [reframe](../../plugins/sstack-eng/skills/reframe/SKILL.md) skill runs only when you type it.
 
 ## Why this comes first
 

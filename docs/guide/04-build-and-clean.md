@@ -30,8 +30,8 @@ Perf issue vets its baseline and every number after it, and Hillclimb vets its h
 ## Get the cause before any fix
 
 Sometimes you want the cause and no fix.
-For a live symptom, such as a leak, an idle CPU spin or a visual glitch, the [Runtime forensics playbook](../../skills/sstack/playbooks/runtime-forensics.md) instruments the running process.
-For a profile you already captured, the [Trace forensics playbook](../../skills/sstack/playbooks/trace-forensics.md) reads the artifact and maps the hot frame to source.
+For a live symptom, such as a leak, an idle CPU spin or a visual glitch, the [Runtime forensics playbook](../../plugins/sstack-eng/skills/sstack/playbooks/runtime-forensics.md) instruments the running process.
+For a profile you already captured, the [Trace forensics playbook](../../plugins/sstack-eng/skills/sstack/playbooks/trace-forensics.md) reads the artifact and maps the hot frame to source.
 Both return a diagnosis, not a fix:
 
 ```text

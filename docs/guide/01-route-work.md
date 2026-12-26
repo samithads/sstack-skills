@@ -67,7 +67,7 @@ Correct it there, and it costs one message instead of one wrong fix.
    A change to the project is a ship task.
    A question is a scout task, whose deliverable is a report and never a PR.
 2. It picks the playbook from the intake table in the router, taking the first row that fits.
-3. It derives a checkable finish if you gave none, and picks the delivery: usually `local-only`, or `pr` when you asked for one, as the router's [Intake](../../skills/sstack/SKILL.md#intake) says.
+3. It derives a checkable finish if you gave none, and picks the delivery: usually `local-only`, or `pr` when you asked for one, as the router's [Intake](../../plugins/sstack-eng/skills/sstack/SKILL.md#intake) says.
 4. It writes the brief with `sstack.mjs brief`, which freezes the playbook's steps and the files each step must leave.
 5. It tells you in one line which playbook, finish and delivery it chose, then runs the playbook.
 

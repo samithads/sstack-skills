@@ -1,7 +1,7 @@
 # sstack on Herdr
 
 This guide shows how sstack maps onto Herdr, and how to check on running work.
-[runtime-herdr.md](../../skills/sstack/references/runtime-herdr.md) owns the exact commands the agents run.
+[runtime-herdr.md](../../plugins/sstack-eng/skills/sstack/references/runtime-herdr.md) owns the exact commands the agents run.
 
 ## What runs where
 

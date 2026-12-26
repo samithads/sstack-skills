@@ -16,7 +16,7 @@ Work that no task has started yet goes in `.sstack/backlog.md`.
 Each lead adds its report's follow-ups there when it finishes, each with an ID you can name in a later request, unless the project names a tracker for them.
 
 There are three roles: the lead, a coordinator, and workers.
-The router's [Roles](../skills/sstack/SKILL.md#roles) table says what each owns and never does.
+The router's [Roles](../plugins/sstack-eng/skills/sstack/SKILL.md#roles) table says what each owns and never does.
 
 Only the two autopilot programs use a coordinator.
 Their leads report to it instead of to you, and the coordinator talks to you.
@@ -29,7 +29,7 @@ A worker that needs help uses its own harness's subagents, which stay inside its
 ## The rules
 
 A short list of rules holds for every role, whatever a playbook says: project files change only in a task's worktree, nothing irreversible happens without your word or a grant, unlanded work is never torn down, and evidence is not authorization.
-The router's [Rules](../skills/sstack/SKILL.md#rules) section owns the exact wording.
+The router's [Rules](../plugins/sstack-eng/skills/sstack/SKILL.md#rules) section owns the exact wording.
 
 ## Why every step leaves a file
 

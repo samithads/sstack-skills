@@ -54,7 +54,7 @@ Ask for a few, and pick from evidence you can see:
 $sstack prototype a few options for the new dropdown menu. Take screenshots or recordings for me to compare.
 ```
 
-The [Prototype playbook](../../skills/sstack/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings.
+The [Prototype playbook](../../plugins/sstack-eng/skills/sstack/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings.
 It also works for behavior and algorithms, not only UI.
 Prototypes let the lead answer its own open questions by running something instead of asking you.
 
@@ -91,8 +91,8 @@ When you want a written plan, ask for it once the design is settled:
 $sstack turn this design into a plan. Small verifiable PRs, each with its own verification steps. Don't build yet.
 ```
 
-The [Multi-phase plan playbook](../../skills/sstack/playbooks/multi-phase-plan.md) settles open questions by prototype, then writes the design and the spec for your approval, and does not build.
-To build the approved plan, start a [Figure it out](../../skills/sstack/playbooks/figure-it-out.md) task on it.
+The [Multi-phase plan playbook](../../plugins/sstack-eng/skills/sstack/playbooks/multi-phase-plan.md) settles open questions by prototype, then writes the design and the spec for your approval, and does not build.
+To build the approved plan, start a [Figure it out](../../plugins/sstack-eng/skills/sstack/playbooks/figure-it-out.md) task on it.
 [Plan work across phases](08-plan-across-phases.md) covers the plan and the gates it asks you to approve.
 
 For a migration, state the bar in the prompt, such as "the result must match the original exactly, bugs included".

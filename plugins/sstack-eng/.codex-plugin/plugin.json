@@ -1,0 +1,12 @@
+{
+  "name": "sstack-eng",
+  "description": "Run coding tasks as a small, careful engineering team: playbooks, design, review, test-first fixes and checked evidence.",
+  "author": {
+    "name": "samithads"
+  },
+  "homepage": "https://github.com/samithads/sstack-skills",
+  "repository": "https://github.com/samithads/sstack-skills",
+  "license": "MIT",
+  "keywords": ["engineering", "workflow", "code-review", "testing"],
+  "skills": "./skills/"
+}
