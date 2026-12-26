@@ -69,7 +69,7 @@ Workers never hand off: each gets a fresh context per brief, and unfinished work
 ## Relaunching a lead
 
 Start a fresh lead on the same worktree and branch, once the old lead's turn has ended or, for your own handoff, as your last action.
-Use the runtime's launch-lead for a handoff: [T3](../sstack/references/runtime-t3.md#launch-lead), [Herdr](../sstack/references/runtime-herdr.md#launch-lead) or [standalone](../sstack/references/runtime-standalone.md#launch-lead).
+Use the runtime's launch-lead for a handoff: [T3](../sstack/references/runtime-t3.md#launch-lead), [Herdr](../sstack/references/runtime-herdr.md#launch-lead), [Orca](../sstack/references/runtime-orca.md#launch-lead) or [standalone](../sstack/references/runtime-standalone.md#launch-lead).
 
 `git worktree list` shows the worktree and its branch.
 Add one line under the launch block: `Pick up from <path to the handoff file>, following the session-pickup playbook.`

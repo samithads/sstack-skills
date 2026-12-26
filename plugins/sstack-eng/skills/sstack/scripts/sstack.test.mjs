@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { Refusal, backlog, brief, check, checkSeats, exclude, isTransient, linkSkills, loadModels, lock, main, parseModels, parseSteps, preflight, prVerdict, refPath, seat, status, taskHome, unlock } from "./sstack.mjs";
+import { Refusal, backlog, brief, check, checkSeats, exclude, isTransient, linkSkills, loadModels, lock, main, orcaGaps, parseModels, parseSteps, preflight, prVerdict, refPath, seat, status, taskHome, unlock } from "./sstack.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPORT = "done\n\n## Remember\n\nnothing new\n\n## Follow-ups\n\nnone\n";
@@ -99,6 +99,55 @@ herdr args pi: --no-session`);
 	assert.throws(() => seat(models, "architect runners", undefined), /--runtime must be/);
 	assert.throws(() => seat(models, "lead", "bogus"), /--runtime must be/);
 	assert.throws(() => seat(parseModels("lead: grok/grok-4.7@high"), "lead", "t3"), /no T3 instance for harness grok/);
+});
+
+test("seat resolves roles to Orca worker-start flags, and refuses what Orca would run on another model", () => {
+	const models = parseModels("feature: claude/claude-opus-5-5@high\nreview: claude/claude-fable-5-2@high, codex/gpt-6.1-sol\npool: inherit, pi/openai/gpt-5.5\nfast: claude/claude-opus-5-5@high+fast\nother: zcode/some-model");
+	assert.deepEqual(seat(models, "feature", "orca"), [{ args: ["--agent", "claude", "--model", "claude-opus-5-5", "--effort", "high"] }]);
+	assert.deepEqual(seat(models, "pool", "orca"), [{ inherit: true }, { args: ["--agent", "pi", "--model", "openai/gpt-5.5"] }]);
+	assert.deepEqual(seat(models, "review", "orca", "claude-opus-5-5"), [{ args: ["--agent", "codex", "--model", "gpt-6.1-sol"] }]);
+	assert.deepEqual(seat(models, "review", "orca", "gpt-6.1-sol"), [{ args: ["--agent", "claude", "--model", "claude-fable-5-2", "--effort", "high"] }]);
+	assert.throws(() => seat(models, "feature", "orca", "claude-opus-5-5"), /no "feature" seat outside the claude family/);
+	assert.throws(() => seat(models, "fast", "orca"), /no Orca fast-mode flag known for harness claude: drop \+fast/);
+	assert.throws(() => seat(models, "other", "orca"), /Orca cannot choose the model for harness zcode/);
+});
+
+test("orcaGaps names a session Orca does not know, and each model or effort it does not list", () => {
+	const seats = (line) => seat(parseModels(`pool: ${line}`), "pool", "orca");
+	const calls = [];
+	const listed = {
+		claude: [{ id: "claude-opus-5-5", efforts: [{ value: "high" }] }, { id: "claude-haiku-4-5", efforts: [], effortsKnown: false }],
+		codex: [{ id: "gpt-6.1-sol", efforts: [{ value: "high" }] }],
+	};
+	const read = (args) => {
+		calls.push(args.join(" "));
+		if (args[0] === "orchestration") return { runId: null };
+		if (!listed[args[3]]) throw new Refusal("not signed in");
+		return { models: listed[args[3]] };
+	};
+	assert.deepEqual(orcaGaps(seats("claude/claude-opus-5-5@high, claude/claude-haiku-4-5@high, codex/gpt-6.1-sol, codex/gpt-6.1-sol@high"), read), []);
+	assert.deepEqual(calls, ["orchestration run-current", "agent models --agent claude", "agent models --agent codex"], "each agent's models are listed once");
+	assert.deepEqual(orcaGaps(seats("codex/gpt-nope, claude/claude-opus-5-5@xhigh, pi/openai/gpt-5.5"), read), [
+		"Orca lists no model gpt-nope for codex: run sstack-setup to choose another",
+		"Orca lists no effort xhigh for claude claude-opus-5-5 (high): run sstack-setup to choose another",
+		"Orca cannot list models for pi (not signed in): install it or sign in to it, or run sstack-setup to choose another seat",
+	]);
+	const outside = () => {
+		throw new Refusal("no_active_sender_terminal");
+	};
+	assert.deepEqual(orcaGaps(seats("codex/gpt-6.1-sol"), outside), ["Orca does not answer for this session (no_active_sender_terminal): open Orca and run sstack in a chat or terminal it opened"]);
+	assert.throws(() => orcaGaps([], () => { throw new TypeError("bug"); }), TypeError, "only a refusal is a finding");
+});
+
+test("preflight --runtime orca checks every seat against what Orca lists", () => {
+	const { dir, home, playbooks } = scratch();
+	execFileSync("git", ["-C", dir, "config", "commit.gpgsign", "false"]);
+	const globalDir = withGlobal(home, TEMPLATE);
+	brief(home, "local", { playbook: "sample", goal: "g", finish: "f", playbooksDir: playbooks });
+	const efforts = ["high", "xhigh"].map((value) => ({ value }));
+	const run = (ids) => preflight(home, "orca", "local", { cwd: dir, globalDir, orca: (args) => ({ models: ids.map((id) => ({ id, efforts })) }) });
+	assert.match(run(["claude-opus-5-5", "claude-fable-5-2", "gpt-6.1-sol"]), /^ok: \d+ roles resolve on orca; /);
+	assert.throws(() => run(["claude-opus-5-5", "gpt-6.1-sol"]), /Orca lists no model claude-fable-5-2 for claude: run sstack-setup to choose another$/);
 });
 
 test("seat --cross picks the first seat outside the caller's model family", () => {
@@ -895,7 +944,7 @@ test("every command refuses a flag it does not take", () => {
 	assert.throws(() => main(["lock", "simulator"]), /lock needs --task <id>/);
 	assert.throws(() => main(["unlock", "--task", "t1"]), /unlock takes one lock name/);
 	assert.throws(() => main(["preflight", "extra"]), /preflight takes no arguments/);
-	assert.throws(() => main(["preflight", "--runtime", "cloud"]), /--runtime must be t3, herdr or standalone/);
+	assert.throws(() => main(["preflight", "--runtime", "cloud"]), /--runtime must be t3, herdr, orca or standalone/);
 	assert.throws(() => main(["seat", "lead", "--runtime", "t3", "--task", "../t1"]), /task id must match/);
 });
 

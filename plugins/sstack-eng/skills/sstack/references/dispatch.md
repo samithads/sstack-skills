@@ -2,7 +2,7 @@
 
 Read this before you launch a lead, delegate a worker, or run a skill that spawns subagents.
 It owns the verbs, seats, depth, shared resources, and how to read skill text written for Cursor.
-The runtime reference owns the exact calls: [runtime-t3.md](runtime-t3.md) in a T3 Code thread, [runtime-herdr.md](runtime-herdr.md) when `HERDR_ENV=1`, and [runtime-standalone.md](runtime-standalone.md) on any other harness.
+The runtime reference owns the exact calls: [runtime-t3.md](runtime-t3.md) in a T3 Code thread, [runtime-herdr.md](runtime-herdr.md) when `HERDR_ENV=1`, [runtime-orca.md](runtime-orca.md) in an Orca chat or terminal, and [runtime-standalone.md](runtime-standalone.md) on any other harness.
 
 `sstack.mjs` below means `node <sstack skill directory>/scripts/sstack.mjs`.
 
@@ -10,7 +10,7 @@ The runtime reference owns the exact calls: [runtime-t3.md](runtime-t3.md) in a 
 
 | Verb | Who | What it does |
 | --- | --- | --- |
-| launch-lead | a lead handing off its task or moving it on Herdr or standalone, or a coordinator | Start a lead with the launch block below as its first message, in a new worktree, or in the task's existing worktree for a handoff. |
+| launch-lead | a lead handing off its task or moving it on Herdr, Orca or standalone, or a coordinator | Start a lead with the launch block below as its first message, in a new worktree, or in the task's existing worktree for a handoff. |
 | delegate | lead, or a skill the lead runs | Start a worker on a seat with a written brief. Launch every independent worker before you wait on any. |
 | collect | lead | Read a finished worker's result file and verdict. |
 | report | a coordinator's lead | Send the coordinator a message without interrupting it. |
@@ -30,7 +30,7 @@ task: <id>
 home: <primary checkout>/.sstack
 brief: <home>/tasks/<id>/brief.md
 coordinator: <the coordinator's T3 thread id or Herdr agent name; leave the line out for a lead the human talks to>
-runtime: t3 | herdr | standalone
+runtime: t3 | herdr | orca | standalone
 router: <path to the sstack skill's SKILL.md>
 
 Read the router file in full, then follow its Lead section.
@@ -44,7 +44,7 @@ A role names who does the work, such as `lead`, `feature`, `explorer`, or `arena
 The models file maps each role to seats: `~/.sstack/models.md`, overridden line by line by `<home>/models.md`, and in a task by `<home>/tasks/<id>/models.md`.
 A seat is `harness/model@effort`, or `inherit` for the caller's own harness and model.
 On T3, a seat may end in `+fast`, such as `claude/claude-opus-5-5@xhigh+fast`, to run in fast mode.
-Herdr refuses such a seat.
+Herdr and Orca refuse such a seat.
 A list of seats is a panel, with one agent per seat.
 `lead <playbook>` falls back to `lead`.
 `herdr args <harness>` lines, which replace a harness's autonomy flags on Herdr, are read only from `~/.sstack/models.md`. A project's or a task's file that sets one is refused, because a cloned repository must not choose the flags an agent launches with.
@@ -54,7 +54,7 @@ Above them goes a `#` line with the date and the human's words.
 That file holds only what the human said for this task.
 A lead never edits the project or global file, which sstack-setup writes.
 
-Resolve a role with `sstack.mjs seat "<role>" --runtime t3|herdr|standalone --task <id>`.
+Resolve a role with `sstack.mjs seat "<role>" --runtime t3|herdr|orca|standalone --task <id>`.
 Pass `--task <id>` to every `seat` and `check-seats` call in a task, so the task's own lines apply.
 It prints one JSON line per seat, in the shape the runtime reference passes on.
 Never hand-assemble a model ID, an effort option, or launch flags.
@@ -94,7 +94,7 @@ Before a step that needs one, the lead takes its lock with `sstack.mjs lock <nam
 It holds the lock while the step and its workers run.
 It runs `sstack.mjs unlock <name> --task <id>` when the step ends, and when the human stops it.
 A refusal names the task that holds the lock.
-On T3 and Herdr, notify that task's lead and wait for its reply, which comes when it unlocks, and never ask the human to relay.
+On T3, Herdr and Orca, notify that task's lead and wait for its reply, which comes when it unlocks, and never ask the human to relay.
 On the standalone runtime, where notify is a file the human points the other lead to, write that file and ask the human once, as [its reference](runtime-standalone.md#report-notify-and-hold) says.
 When that lead no longer runs, tell the human, who may delete the lock file the refusal names.
 `sstack.mjs check` refuses a finished task that still holds a lock.

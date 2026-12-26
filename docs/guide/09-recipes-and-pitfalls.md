@@ -116,6 +116,9 @@ where does this stand?
   Herdr types a prompt into the pane even mid-turn, and whether the agent drops its turn or takes the message later depends on its harness.
   sstack's own messages wait for the agent to be idle, and so should yours.
   A stop typed this way is not a stop until the agent says it has stopped, which is why a coordinator's hold waits for the lead's `held` reply.
+- **Running a lead in an Orca terminal.**
+  A terminal agent can stop on a question of its own, and then no worker's report reaches the lead until you answer it.
+  Start the lead as a chat.
 - **Starting a lead without auto mode on Herdr.**
   A lead runs many small commands.
   Start Claude Code with `--permission-mode auto`, or approve each one as it comes.

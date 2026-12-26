@@ -1,6 +1,6 @@
 # Standalone runtime
 
-Use this when you do not run in a T3 Code thread and `HERDR_ENV` is not `1`: any other agent harness, such as Claude Code, Codex, Cursor, OpenCode, Gemini CLI or Pi on its own.
+Use this when the router's [Start](../SKILL.md#start) finds no T3 Code thread, Herdr pane or reachable Orca: any other agent harness, such as Claude Code, Codex, Cursor, OpenCode, Gemini CLI or Pi on its own.
 [dispatch.md](dispatch.md) owns the verbs, seats and depth.
 This file owns the calls.
 Written on 2026-10-28 from the T3 and Herdr references.
@@ -9,7 +9,7 @@ Not yet run live: watch-pr, a candidate's own checkout, notify, and any harness 
 
 There is no orchestrator here.
 Nothing starts an agent for you, and nothing wakes you except the human's next message and your own tool results.
-So the human does the steps T3 and Herdr automate, workers run as your harness's own subagents, and the autopilot programs are not available.
+So the human does the steps the other runtimes automate, workers run as your harness's own subagents, and the autopilot programs are not available.
 
 `sstack.mjs` means `node <sstack skill directory>/scripts/sstack.mjs`.
 

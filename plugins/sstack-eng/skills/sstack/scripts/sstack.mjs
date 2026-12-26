@@ -7,9 +7,9 @@
 //   node sstack.mjs check <id> [--through <step>] [--head <sha>]
 //   node sstack.mjs backlog <id>
 //   node sstack.mjs status [<id>]
-//   node sstack.mjs seat <role> --runtime t3|herdr|standalone [--task <id>] [--cross <model> [--avoid <model>,...]]
+//   node sstack.mjs seat <role> --runtime t3|herdr|orca|standalone [--task <id>] [--cross <model> [--avoid <model>,...]]
 //   node sstack.mjs check-seats <saved orchestrator_capabilities result> [<saved search result>...] [--task <id>]
-//   node sstack.mjs preflight [--runtime t3|herdr|standalone] [--task <id>]
+//   node sstack.mjs preflight [--runtime t3|herdr|orca|standalone] [--task <id>]
 //   node sstack.mjs lock <name> --task <id>
 //   node sstack.mjs unlock <name> --task <id>
 //   node sstack.mjs pr-state <pr number> [--wait <seconds, at most 540>]
@@ -832,6 +832,15 @@ function templateRoles() {
 	return block ? new Set([...parseModels(block).keys()].filter((k) => k !== "t3 instances")) : undefined;
 }
 
+const RUNTIMES = ["t3", "herdr", "orca", "standalone"];
+
+function knownRuntime(runtime) {
+	if (!RUNTIMES.includes(runtime)) throw new Usage(`--runtime must be t3, herdr, orca or standalone: ${runtime}`);
+}
+
+// The agents Orca starts on the model --model names. It starts any other on that agent's own configured model.
+const ORCA_AGENTS = new Set(["claude", "codex", "copilot", "cursor", "antigravity", "grok", "muse", "omp", "opencode", "pi"]);
+
 const HERDR = {
 	claude: { effort: (e) => ["--effort", e], autonomy: ["--permission-mode", "auto", "--prompt-suggestions", "false"] },
 	codex: { effort: (e) => ["-c", `model_reasoning_effort="${e}"`], autonomy: ["--dangerously-bypass-approvals-and-sandbox"] },
@@ -865,7 +874,7 @@ function modelId(model) {
 }
 
 export function seat(models, role, runtime, cross, avoid) {
-	if (!["t3", "herdr", "standalone"].includes(runtime)) throw new Usage(`--runtime must be t3, herdr or standalone: ${runtime}`);
+	knownRuntime(runtime);
 	const key = role.trim().toLowerCase();
 	const value = models.get(key) ?? (key.startsWith("lead ") ? models.get("lead") : undefined);
 	if (!value) throw new Refusal(`no line for role "${role}" in the models file; run sstack-setup to write it`);
@@ -907,6 +916,11 @@ export function seat(models, role, runtime, cross, avoid) {
 				kind: parsed.harness,
 				args: ["--model", parsed.model, ...(parsed.effort ? flags.effort(parsed.effort) : []), ...autonomy],
 			};
+		}
+		if (runtime === "orca") {
+			if (!ORCA_AGENTS.has(parsed.harness)) throw new Refusal(`Orca cannot choose the model for harness ${parsed.harness}`);
+			if (parsed.fast) throw new Refusal(`no Orca fast-mode flag known for harness ${parsed.harness}: drop +fast from the seat`);
+			return { args: ["--agent", parsed.harness, "--model", parsed.model, ...(parsed.effort ? ["--effort", parsed.effort] : [])] };
 		}
 		// No orchestrator: every seat runs on the caller's own model, and the configured seat is kept so the lead can name what it could not honor.
 		return { inherit: true, configured: `${parsed.harness}/${parsed.model}${parsed.effort ? `@${parsed.effort}` : ""}${parsed.fast ? "+fast" : ""}` };
@@ -1000,17 +1014,64 @@ export function loadModels(home, globalDir = globalHome(), task) {
 	return merged;
 }
 
+// Runs one Orca CLI command that only reads, and returns its result. Orca names its executable in ORCA_CLI_COMMAND in a chat.
+function orcaRead(args, env) {
+	const cli = env.ORCA_CLI_COMMAND || "orca";
+	let out;
+	try {
+		out = execFileSync(cli, [...args, "--json"], { env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
+	} catch (err) {
+		if (err.code === "ENOENT") throw new Refusal(`no ${cli} command found`);
+		if (err.code === "ETIMEDOUT") throw new Refusal(`no answer from ${cli} within 60 seconds`);
+		throw new Refusal(errorLine(err.stderr));
+	}
+	return JSON.parse(out).result;
+}
+
+// What stops these seats from launching on Orca: Orca does not know this session, or does not list a seat's model or effort.
+// A listed model can still be refused when it runs, such as one the account has no credits for, so sstack-setup also runs each one once.
+export function orcaGaps(seats, read) {
+	const why = (err) => {
+		if (!(err instanceof Refusal)) throw err;
+		return err.message;
+	};
+	try {
+		read(["orchestration", "run-current"]);
+	} catch (err) {
+		return [`Orca does not answer for this session (${why(err)}): open Orca and run sstack in a chat or terminal it opened`];
+	}
+	const problems = [];
+	const launches = [...new Map(seats.map((s) => [s.args.join(" "), s.args])).values()];
+	for (const agent of new Set(launches.map((args) => args[1]))) {
+		let models;
+		try {
+			models = read(["agent", "models", "--agent", agent]).models;
+		} catch (err) {
+			problems.push(`Orca cannot list models for ${agent} (${why(err)}): install it or sign in to it, or run sstack-setup to choose another seat`);
+			continue;
+		}
+		for (const [, , , id, , effort] of launches.filter((args) => args[1] === agent)) {
+			const model = models.find((m) => m.id === id);
+			if (!model) problems.push(`Orca lists no model ${id} for ${agent}: run sstack-setup to choose another`);
+			else if (effort && model.effortsKnown !== false && !(model.efforts ?? []).some((e) => e.value === effort))
+				problems.push(`Orca lists no effort ${effort} for ${agent} ${id} (${(model.efforts ?? []).map((e) => e.value).join(", ") || "none"}): run sstack-setup to choose another`);
+		}
+	}
+	return problems;
+}
+
 const SIGN_MS = 60_000;
 const HERDR_NAME_MAX = 32;
 const HERDR_NAME = /^[a-z][a-z0-9_-]{0,31}$/;
 const errorLine = (text) => String(text ?? "").split("\n").map((l) => l.trim()).find(Boolean) ?? "no output";
 
 // What has stopped unattended runs before, each as a line saying what only the human can do about it.
-export function preflight(home, runtime, task, { cwd = process.cwd(), env = process.env, globalDir = globalHome() } = {}) {
-	if (runtime !== undefined && !["t3", "herdr", "standalone"].includes(runtime)) throw new Usage(`--runtime must be t3, herdr or standalone: ${runtime}`);
+export function preflight(home, runtime, task, { cwd = process.cwd(), env = process.env, globalDir = globalHome(), orca = (args) => orcaRead(args, env) } = {}) {
+	if (runtime !== undefined) knownRuntime(runtime);
 	const taskDir = task === undefined ? undefined : existingTask(home, task);
 	const problems = [];
 	let roles = 0;
+	const seats = [];
 	if (![join(globalDir, "models.md"), join(home, "models.md"), ...(taskDir ? [join(taskDir, "models.md")] : [])].some((p) => existsSync(p))) problems.push(`no models file at ${join(globalDir, "models.md")}: run sstack-setup`);
 	else
 		try {
@@ -1019,7 +1080,7 @@ export function preflight(home, runtime, task, { cwd = process.cwd(), env = proc
 				if (role === "t3 instances" || role.startsWith("herdr args")) continue;
 				roles++;
 				try {
-					seat(models, role, runtime ?? "standalone");
+					seats.push(...seat(models, role, runtime ?? "standalone"));
 				} catch (err) {
 					if (!(err instanceof Refusal)) throw err;
 					problems.push(`seat "${role}": ${err.message}`);
@@ -1029,6 +1090,8 @@ export function preflight(home, runtime, task, { cwd = process.cwd(), env = proc
 			if (!(err instanceof Refusal)) throw err;
 			problems.push(`${err.message}: fix that file, or run sstack-setup`);
 		}
+
+	if (runtime === "orca") problems.push(...orcaGaps(seats.filter((s) => !s.inherit), orca));
 
 	// Herdr agent names hold 32 characters, and a handoff names the lead <id>-lead-<n>, so the ID must leave room for <id>-lead-99.
 	if (runtime === "herdr" && task !== undefined && !/^[a-z]/.test(task))

@@ -1,6 +1,6 @@
 # sstack on any other harness
 
-This guide shows how sstack runs in an agent harness without T3 Code or Herdr, such as Claude Code, Codex, Cursor, OpenCode or Pi on their own.
+This guide shows how sstack runs in an agent harness without T3 Code, Herdr or Orca, such as Claude Code, Codex, Cursor, OpenCode or Pi on their own.
 sstack calls this the standalone runtime.
 [runtime-standalone.md](../../plugins/sstack-eng/skills/sstack/references/runtime-standalone.md) owns the exact steps the agents follow.
 
@@ -10,13 +10,13 @@ You keep the whole workflow: intake, the playbooks, the artifact files, `sstack.
 
 You lose the automation an orchestrator gives:
 
-| On T3 or Herdr | Here |
+| With an orchestrator | Here |
 | --- | --- |
 | A lead moves its task into a new worktree and keeps going. | The lead makes the worktree, and you start a new session there. |
 | Workers run on the models your models file names, so a panel mixes model families. | Workers run as your harness's own subagents, on your lead's model. A panel keeps its size but loses the second model family, and the lead says so. |
 | Workers run in parallel and wake the lead when they finish. | Workers run as your harness's subagent tool allows. With no subagent tool, the lead runs each worker's brief itself, one at a time. |
 | A PR review or a heartbeat wakes the lead. | Your next message wakes the lead. |
-| The autopilot programs run a queue of tasks. | The lead offers to run the queue's items one task at a time. |
+| On T3 and Herdr, the autopilot programs run a queue of tasks. | The lead offers to run the queue's items one task at a time. |
 
 ## Start a task
 
@@ -47,7 +47,7 @@ Make one with `git worktree add`, or use your harness's own worktree mode, and i
 Setup still writes `~/.sstack/models.md`, with every seat set to `inherit`, because on this runtime every worker runs on the model your lead runs on.
 To choose that model, pick it in your harness.
 The seats only set how many workers a panel gets.
-If you later run sstack on T3 Code or Herdr, run the setup skill there first so it can confirm a model for each role.
+If you later run sstack on T3 Code, Herdr or Orca, run the setup skill there first so it can confirm a model for each role.
 
 ## Check on a lead
 

@@ -39,6 +39,7 @@ An orchestrator adds automation on top.
 | **Any harness**: Claude Code, Codex, Cursor, OpenCode, Pi and others | Your harness's own subagents, on your lead's model | You open a session per task; the lead makes the worktree and tells you where | Trying sstack, or working in the tool you already use |
 | **[T3 Code](https://t3.codes)** | T3 child tasks, on the model each role names, waking the lead when done | You open a thread in **New worktree** mode | Running several tasks at once with a sidebar of threads |
 | **[Herdr](https://herdr.dev)** | Agent panes beside the lead, on the model each role names | You start a pane; the lead opens a tab per task | Terminal-first work across Claude Code, Codex and Pi |
+| **Orca** | Orca workers in the lead's workspace, on the model each role names, waking the lead when done | You open a workspace per task, or the lead opens one | Mixing Claude and Codex in one task, such as a final review from another model family |
 
 [What changes without an orchestrator](docs/runtimes/any-harness.md#what-you-keep-and-what-you-lose) lists the trade-offs.
 
@@ -138,7 +139,7 @@ In Claude Desktop, open the **Plugins** page, choose **Add → Upload plugin**, 
   [steer by principle](docs/guide/07-principles.md),
   [plan across phases](docs/guide/08-plan-across-phases.md), and
   [recipes and pitfalls](docs/guide/09-recipes-and-pitfalls.md).
-- Runtimes: [any harness](docs/runtimes/any-harness.md), [T3 Code](docs/runtimes/t3.md) and [Herdr](docs/runtimes/herdr.md).
+- Runtimes: [any harness](docs/runtimes/any-harness.md), [T3 Code](docs/runtimes/t3.md), [Herdr](docs/runtimes/herdr.md) and [Orca](docs/runtimes/orca.md).
 - [Concepts](docs/concepts.md): why the workflow is built this way.
 - [Reference](docs/reference.md): files, commands, the models file and every skill.
 

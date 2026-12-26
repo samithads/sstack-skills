@@ -11,7 +11,7 @@ The lead does the intake itself: it classifies the ask, picks a playbook, and de
 It then runs the task in its own Git worktree and hands scoped jobs to workers.
 
 Your list of threads, tabs or sessions is your list of running tasks.
-T3's sidebar and Herdr's tabs show every one of them.
+T3's sidebar, Herdr's tabs and Orca's workspaces show every one of them.
 Work that no task has started yet goes in `.sstack/backlog.md`.
 Each lead adds its report's follow-ups there when it finishes, each with an ID you can name in a later request, unless the project names a tracker for them.
 
@@ -45,7 +45,7 @@ Two things did hold:
 So sstack builds playbooks around those two shapes.
 Each step that runs a skill names an `Artifact:` file, such as `evidence/mechanism.md`, and the next step reads it.
 `sstack.mjs check` refuses a task while any of those files is missing or blank, before the lead may report done.
-Skills that spawn subagents, such as `swarm` with its workers, run those subagents as real workers: on T3 and Herdr on the models you chose, and on any other harness on the lead's model.
+Skills that spawn subagents, such as `swarm` with its workers, run those subagents as real workers: on T3, Herdr and Orca on the models you chose, and on any other harness on the lead's model.
 
 A file proves a step happened.
 It does not prove the step was done well.
@@ -66,8 +66,9 @@ It never runs your work on a model you did not choose.
 sstack works best with something that can start agents and carry messages between them.
 On T3 Code, each task is a thread in its own worktree, and workers are T3 child tasks that wake their lead when they finish.
 On Herdr, each task is a tab, and workers get panes beside their lead.
+On Orca, each task is a workspace, and workers are Orca workers that wake their lead when they finish.
 On any other harness, the standalone runtime runs workers as the harness's own subagents on the lead's model, and you start each task's session yourself.
-The playbooks, artifacts and checks are the same on all three.
+The playbooks, artifacts and checks are the same on all of them.
 
 The skills say what to do in runtime-neutral verbs, such as launch-lead and delegate.
 Each runtime has one reference that maps those verbs to its own calls.
