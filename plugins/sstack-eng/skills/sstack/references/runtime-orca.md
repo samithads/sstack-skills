@@ -211,7 +211,11 @@ On Windows, and when Orca manages the account, a harness can keep them elsewhere
 ## Worktrees in use
 
 A worktree is in use while an agent or a terminal is open in it.
-`orca agent list --worktree 'path:<worktree>' --json` and `orca terminal list --worktree 'path:<worktree>' --json` show both.
+`worktree-audit.sh` asks Orca for both, and for pins and last activity, and reads the session logs of every Claude profile and Codex home Orca keeps.
+It never marks such a worktree `safe`, nor any worktree while Orca is installed and does not answer.
+On 2026-12-27, on Orca 1.4.322 for Windows, it ran live on a scratch repo: it held a worktree with an idle Claude chat open, and marked an unused one `safe`.
+`orca worktree ps` and `orca worktree list` left that worktree out, because Orca had not made it, so never read a missing row there as unused.
+To check one worktree yourself, `orca agent list --worktree 'path:<worktree>' --json` and `orca terminal list --worktree 'path:<worktree>' --json` show both.
 When either cannot answer, treat the worktree as in use and ask the human.
 
 ## Worker
